@@ -1027,6 +1027,76 @@ function normalizeState(st){
 const _lsSet=Storage.prototype.setItem;
 Storage.prototype.setItem=function(k,v){ try{ _lsSet.call(this,k,v); }catch(e){ if(k===STORAGE_KEY) showToast('⚠️ ফোনের ব্রাউজার মেমরি ভরে গেছে। ছবি ছোট করুন বা পুরোনো ছবি সরান'); } };
 
+// ================= v5: ডিলিটে পিন + ডেমো মোছা একবারেই =================
+let pinFails=0, pinLockUntil=0;
+function askPin(why){
+  if(Date.now()<pinLockUntil){ showToast('🔒 বেশি ভুল পিন — ২ মিনিট পরে চেষ্টা করুন'); return false; }
+  const p=prompt('🔐 '+why+' এর জন্য অ্যাডমিন পিন দিন:'); if(p===null) return false;
+  if(p!==String(state.settings.pin)){ if(++pinFails>=3){ pinLockUntil=Date.now()+120000; pinFails=0; } showToast('❌ ভুল পিন — কাজ বাতিল'); return false; }
+  pinFails=0; return true;
+}
+const _cdel=confirmDelete;
+confirmDelete=function(m){ return _cdel(m) && askPin('ডিলিটের'); };
+const _rtb=restoreTournamentBackup;
+restoreTournamentBackup=function(file){ if(!askPin('ব্যাকআপ রিস্টোরের')) return; _rtb(file); };
+const _cdd=clearDemoData;
+clearDemoData=function(){
+  if(state.settings.demoCleared) return showToast('🔒 ডেমো ডেটা মোছা বন্ধ করা আছে (একবার মোছা হয়ে গেছে)');
+  const before=state.teams;
+  _cdd();
+  if(state.teams!==before){ state.settings.demoCleared=true; saveState(); }
+};
+
+// ================= v5: প্রজেক্টর মোড, QR, পুরস্কার/স্পনসর, দল খোঁজা =================
+function openProjector(){
+  let o=gId('projector');
+  if(!o){ o=document.createElement('div'); o.id='projector'; o.style.cssText='position:fixed;inset:0;z-index:9999;background:#06182b;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2vw'; document.body.appendChild(o); }
+  o.style.display='flex'; paintProjector(); if(o.requestFullscreen) o.requestFullscreen().catch(()=>{});
+}
+function closeProjector(){ const o=gId('projector'); if(o) o.style.display='none'; if(document.fullscreenElement) document.exitFullscreen(); }
+function paintProjector(){
+  const o=gId('projector'); if(!o||o.style.display==='none') return;
+  const m=state.matches.find(x=>x.status==='live'), x='<button onclick="closeProjector()" style="position:absolute;top:10px;right:14px;font-size:28px;background:none;border:0;color:#fff8">✕</button>';
+  if(!m){ const n=state.matches.find(z=>z.status==='pending'&&!started(z)); o.innerHTML=x+`<div style="font-size:5vw;font-weight:800;color:#ffd15c">${esc(state.settings.title)}</div><div style="font-size:2.6vw;margin-top:3vw">${n?'⏭ এরপর: '+esc(getTeam(n.team1Id).name)+' বনাম '+esc(getTeam(n.team2Id).name)+(n.time?' • 🕒 '+n.time:''):'এখন কোনো ম্যাচ চলছে না'}</div>`; return; }
+  const t1=getTeam(m.team1Id), t2=getTeam(m.team2Id), won=m.sets.map(z=>z[0]+'-'+z[1]).join(' | ');
+  o.innerHTML=x+`<div style="font-size:2.2vw;color:#ffd15c;font-weight:700">${esc(state.settings.title)} • সেট ${m.sets.length+1}</div>
+  <div style="display:flex;align-items:center;justify-content:space-around;width:100%;margin-top:2vw"><div style="flex:1;font-size:3.6vw;font-weight:800">${esc(t1.name)}</div><div style="font-size:19vw;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;color:#ffd15c">${m.currentSet[0]}<span style="color:#fff6"> : </span>${m.currentSet[1]}</div><div style="flex:1;font-size:3.6vw;font-weight:800">${esc(t2.name)}</div></div>
+  <div style="font-size:2.4vw;margin-top:2vw;opacity:.85">${won?'আগের সেট: '+won+' &nbsp;•&nbsp; ':''}⏱ ${fmtDur(durMs(m))}</div>`;
+}
+setInterval(paintProjector,1000);
+function showQR(){
+  const go=()=>{ let o=gId('qrBox'); if(!o){ o=document.createElement('div'); o.id='qrBox'; o.style.cssText='position:fixed;inset:0;z-index:9999;background:#000b;display:flex;align-items:center;justify-content:center'; o.onclick=()=>o.remove(); document.body.appendChild(o); }
+    o.innerHTML='<div style="background:#fff;border-radius:20px;padding:20px;text-align:center;color:#0b3b6e;font-weight:700"><div style="margin-bottom:10px">📱 স্ক্যান করে লাইভ স্কোর দেখুন</div><div id="qrCanvas" style="display:inline-block"></div><div style="font-size:11px;margin-top:8px;font-weight:400">ছুঁয়ে বন্ধ করুন</div></div>';
+    new QRCode(gId('qrCanvas'),{text:location.href.split('#')[0],width:240,height:240}); };
+  if(window.QRCode) return go();
+  const sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; sc.onload=go; sc.onerror=()=>showToast('QR-এর জন্য ইন্টারনেট লাগবে'); document.head.appendChild(sc);
+}
+function setPrizes(){
+  const v=prompt('পুরস্কার (একাধিক হলে | দিয়ে আলাদা করুন)\nযেমন: চ্যাম্পিয়ন ৫০০০৳|রানার্স-আপ ৩০০০৳',state.settings.prizes||''); if(v===null) return;
+  state.settings.prizes=v.trim();
+  const w=prompt('স্পনসরদের নাম (| দিয়ে আলাদা করুন)',state.settings.sponsors||''); if(w!==null) state.settings.sponsors=w.trim();
+  saveState();
+}
+const _rl4=renderLiveTab;
+renderLiveTab=function(){
+  _rl4();
+  const L=t=>(t||'').split('|').map(z=>z.trim()).filter(Boolean), pr=L(state.settings.prizes), sp=L(state.settings.sponsors);
+  let h='<div class="grid grid-cols-2 gap-2.5 mt-3"><button onclick="openProjector()" class="op-btn py-2.5 text-xs bg-[#0b3b6e] text-white">📺 প্রজেক্টর মোড</button><button onclick="showQR()" class="op-btn py-2.5 text-xs bg-slate-200">📱 QR কোড</button></div>';
+  if(pr.length) h+=`<div class="mt-3 bg-white rounded-2xl p-3 border text-xs"><div class="font-bold text-[#0b3b6e] mb-1">🏆 পুরস্কার</div>${pr.map(z=>'<div>• '+esc(z)+'</div>').join('')}</div>`;
+  if(sp.length) h+=`<div class="mt-3 bg-white rounded-2xl p-3 border text-xs"><div class="font-bold text-[#0b3b6e] mb-1">🤝 স্পনসর</div>${sp.map(z=>'<span class="inline-block bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 mr-1 mb-1 font-semibold">'+esc(z)+'</span>').join('')}</div>`;
+  if(isAdmin) h+=`<button onclick="setPrizes()" class="w-full mt-3 text-xs font-bold bg-amber-100 border border-amber-300 rounded-xl py-2">✏️ পুরস্কার ও স্পনসর বদলান</button>`;
+  gId('liveMatchContainer').insertAdjacentHTML('beforeend',h);
+};
+let mq='';
+function applyMQ(){ ['pendingMatchesList','completedMatchesList'].forEach(id=>{ const l=gId(id); if(l) [...l.children].forEach(c=>{ c.style.display=(!mq||c.textContent.toLowerCase().includes(mq))?'':'none'; }); }); }
+function setMQ(v){ mq=v.trim().toLowerCase(); applyMQ(); }
+const _rm3=renderMatchesTab;
+renderMatchesTab=function(){
+  _rm3();
+  if(!gId('mSearch')){ const sec=gId('tab-matches'); sec.insertAdjacentHTML('afterbegin','<input id="mSearch" oninput="setMQ(this.value)" placeholder="🔎 দলের নাম দিয়ে ম্যাচ খুঁজুন" class="w-full border-2 border-slate-200 rounded-xl px-3 py-2 text-sm bg-white">'); }
+  applyMQ();
+};
+
 initFirebaseLiveSync();
 renderAll();
 </script>
