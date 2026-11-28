@@ -204,7 +204,7 @@ const defaultAvatar = (text, bg = '%230b3b6e') => `data:image/svg+xml;utf8,<svg 
 
 function getDemoData() {
   return {
-    updatedAt: Date.now(),
+    updatedAt: 0,
     settings: {
       title: 'ব্যাডমিন্টন টুর্নামেন্ট ২০২৬',
       venue: 'হাকিম পল্টি, রাসেল ভাইয়ের গ্যারেজ সংলগ্ন, নাহদাতুল উলুম মাদ্রাসা মাঠ',
@@ -861,11 +861,12 @@ initFirebaseLiveSync = function(){
   const sync=()=>{
     if(document.hidden || Date.now()-lastLocalSave<2500) return;
     fetch(`${url}/tournament/updatedAt.json`).then(r=>r.json()).then(ts=>{
-      if(!ts || ts<=(state.updatedAt||0)) return;
+      const lp=+localStorage.getItem('bs_lastPush')||0, lr=+localStorage.getItem('bs_lastRemote')||0;
+      if(!ts || !(ts>(state.updatedAt||0) || (!isAdmin && ts!==lp && ts!==lr))) return;
       return fetch(`${url}/tournament.json`).then(r=>r.json()).then(data=>{
         if(data && data.settings){
           const keepT=state.transactions||[], pin=state.settings.pin||'1234', logo=state.settings.logoData;
-          state=data; state.transactions=keepT; state.settings.pin=pin; if(!state.settings.logoData) state.settings.logoData=logo;
+          const oldT=state.teams||[]; state=data; state.teams=(state.teams||[]).map(t=>{ const o=oldT.find(x=>x.id===t.id); return o&&o.feePaid?{...t,feePaid:true,txId:o.txId}:t; }); localStorage.setItem('bs_lastRemote',ts); state.transactions=keepT; state.settings.pin=pin; if(!state.settings.logoData) state.settings.logoData=logo;
           localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); renderAll();
         }
       });
@@ -991,7 +992,7 @@ function trackTime(){
   });
 }
 const _ss=saveState;
-saveState=function(){ trackTime(); _ss(); };
+saveState=function(){ trackTime(); _ss(); localStorage.setItem('bs_lastPush',state.updatedAt); };
 const _rl3=renderLiveTab;
 renderLiveTab=function(){
   _rl3();
