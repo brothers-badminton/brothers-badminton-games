@@ -232,7 +232,7 @@ function getDemoData() {
   };
 }
 
-let state = loadState();
+let state = normalizeState(loadState());
 if (!state.settings.logoData) state.settings.logoData = DEFAULT_CLUB_LOGO;
 let isAdmin = false;
 let activeTab = 'live';
@@ -866,7 +866,7 @@ initFirebaseLiveSync = function(){
       return fetch(`${url}/tournament.json`).then(r=>r.json()).then(data=>{
         if(data && data.settings){
           const keepT=state.transactions||[], pin=state.settings.pin||'1234', logo=state.settings.logoData;
-          const oldT=state.teams||[]; state=data; state.teams=(state.teams||[]).map(t=>{ const o=oldT.find(x=>x.id===t.id); return o&&o.feePaid?{...t,feePaid:true,txId:o.txId}:t; }); localStorage.setItem('bs_lastRemote',ts); state.transactions=keepT; state.settings.pin=pin; if(!state.settings.logoData) state.settings.logoData=logo;
+          const oldT=state.teams||[]; state=data; state.teams=(state.teams||[]).map(t=>{ const o=oldT.find(x=>x.id===t.id); return o&&o.feePaid?{...t,feePaid:true,txId:o.txId}:t; }); localStorage.setItem('bs_lastRemote',ts); state=normalizeState(state); state.transactions=keepT; state.settings.pin=pin; if(!state.settings.logoData) state.settings.logoData=logo;
           localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); renderAll();
         }
       });
@@ -1014,6 +1014,18 @@ renderMatchesTab=function(){
   <div class="grid grid-cols-4 gap-1.5 text-center text-xs mb-2"><div class="bg-blue-50 rounded-xl py-1.5"><div class="text-slate-500">গড়</div><b>${avgMin()} মি.</b></div><div class="bg-blue-50 rounded-xl py-1.5"><div class="text-slate-500">সবচেয়ে বড়</div><b>${Math.round(Math.max(...ms)/60000)} মি.</b></div><div class="bg-blue-50 rounded-xl py-1.5"><div class="text-slate-500">সবচেয়ে ছোট</div><b>${Math.round(Math.min(...ms)/60000)} মি.</b></div><div class="bg-blue-50 rounded-xl py-1.5"><div class="text-slate-500">মোট</div><b>${Math.round(tot/60000)} মি.</b></div></div>
   <div class="max-h-44 overflow-y-auto text-xs">${d.slice().reverse().map(m=>`<div class="flex justify-between py-1 border-t"><span class="truncate">${nm(m.team1Id)} বনাম ${nm(m.team2Id)}</span><b class="shrink-0 ml-2">${fmtDur(durMs(m))}</b></div>`).join('')}</div>`;
 };
+
+// ================= v5: Firebase খালি তালিকা বাদ দেয় — তাই ডেটা ঠিক করে নেওয়া =================
+function normalizeState(st){
+  st=st||{};
+  ['committee','groups','teams','matches','transactions'].forEach(k=>{ if(!Array.isArray(st[k])) st[k]=st[k]?Object.values(st[k]):[]; });
+  st.matches.forEach(m=>{ if(!Array.isArray(m.sets)) m.sets=m.sets?Object.values(m.sets):[]; if(!Array.isArray(m.currentSet)) m.currentSet=[0,0]; });
+  if(!st.settings) st.settings=getDemoData().settings;
+  return st;
+}
+// ফোনের মেমরি ভরে গেলেও যেন অনলাইনে সেভ হয় ও সতর্কতা আসে
+const _lsSet=Storage.prototype.setItem;
+Storage.prototype.setItem=function(k,v){ try{ _lsSet.call(this,k,v); }catch(e){ if(k===STORAGE_KEY) showToast('⚠️ ফোনের ব্রাউজার মেমরি ভরে গেছে। ছবি ছোট করুন বা পুরোনো ছবি সরান'); } };
 
 initFirebaseLiveSync();
 renderAll();
