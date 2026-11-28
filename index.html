@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>ব্রাদার্স সমবায় সমিতি | Tournament Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Hind Siliguri', sans-serif; background-color: #f1f5f9; padding-bottom: 84px; }
+    .brand-gradient { background: linear-gradient(135deg, #0b3b6e 0%, #10555a 55%, #157347 100%); }
+    .tab-active { color: #0b3b6e; border-top: 3px solid #d4a024; font-weight: 700; background-color: #f8fafc; }
+    :root { --navy:#0b3b6e; --green:#157347; --gold:#d4a024; }
+    body { background: radial-gradient(circle at top left, #e8f0f8 0, #f4f7fb 38%, #eef3f5 100%); }
+    button { transition: transform .16s ease, box-shadow .16s ease, opacity .16s ease; }
+    button:active { transform: translateY(1px) scale(.985); }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #d4a02488; outline-offset: 2px; }
+    .tab-content { animation: tabIn .22s ease both; }
+    @keyframes tabIn { from { opacity:0; transform:translateY(5px) } to { opacity:1; transform:translateY(0) } }
+    header { backdrop-filter: blur(14px); }
+    main { min-height: calc(100vh - 150px); }
+    .tab-content > div, .tab-content article { scroll-margin-top: 90px; }
+    #bottomNavGrid button { min-height: 58px; padding-top: 7px; padding-bottom: 7px; }
+    #bottomNavGrid button:not(.tab-active):hover { background:#f8fafc; color:var(--navy); }
+    #modalBox { box-shadow: 0 24px 70px #0f172a35; }
+    @media (min-width: 768px) { main { padding-top: 24px; } }
+    @media print { body { background:#fff !important; padding:0 !important; } }
+  .text-\[10px\]{font-size:12px!important}.text-\[11px\]{font-size:12.5px!important}
+    #liveMatchContainer div[class*="text-[#ffd15c]"]{font-size:3rem!important;line-height:1;font-variant-numeric:tabular-nums}
+    .op-btn{border-radius:1rem;font-weight:800;box-shadow:0 6px 16px #0003}
+  </style>
+</head>
+<body class="text-slate-800">
+
+  <!-- Branded Header -->
+  <header class="brand-gradient text-white sticky top-0 z-40 shadow-lg border-b-2 border-[#d4a024]">
+    <div class="max-w-3xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="relative shrink-0" onclick="if(isAdmin) openSettingsModal();" title="লোগো">
+          <img id="headerLogo" src="logo.png" alt="Logo" class="w-12 h-12 rounded-full object-cover bg-white border-2 border-[#d4a024] shadow">
+        </div>
+        <div class="min-w-0">
+          <span class="text-[10px] font-bold bg-[#d4a024] text-slate-900 px-1.5 py-0.2 rounded">ব্রাদার্স সমবায় সমিতি</span>
+          <h1 id="headerTitle" class="text-sm sm:text-base font-bold leading-tight truncate mt-0.5">ব্যাডমিন্টন টুর্নামেন্ট ২০২৬</h1>
+          <p id="headerVenue" class="text-[10px] sm:text-[11px] text-amber-200 leading-tight truncate">📍 হাকিম পল্টি, রাসেল ভাইয়ের গ্যারেজ সংলগ্ন, নাহদাতুল উলুম মাদ্রাসা মাঠ</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="openMessageCenter('custom')" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-full text-xs font-bold bg-[#25D366] text-white shadow hover:opacity-90" title="গ্রুপে মেসেজ">📢</button>
+        <button onclick="openPdfExportModal()" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 border border-white/20" title="PDF রিপোর্ট">📄<span class="hidden sm:inline"> PDF</span></button>
+        <button id="adminToggleBtn" onclick="handleAdminBtn()" class="px-2.5 py-1.5 rounded-full text-xs font-semibold bg-white/15 hover:bg-white/25 border border-white/20 flex items-center gap-1">
+          <span id="adminBadgeIcon">🔒</span><span id="adminBadgeText" class="hidden sm:inline">অ্যাডমিন</span>
+        </button>
+        <button onclick="openSettingsModal()" id="settingsBtn" class="hidden p-1.5 rounded-full bg-[#d4a024] text-slate-900 shadow" title="সেটিংস">⚙️</button>
+      </div>
+    </div>
+    <div class="bg-black/25 text-center py-0.5 px-2 text-[10px] text-emerald-100">
+      <span id="headerTagline">ঐক্য, সহযোগিতা ও সমৃদ্ধির অঙ্গীকার</span>
+    </div>
+  </header>
+
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white px-4 py-2 rounded-full text-xs sm:text-sm shadow-xl border border-[#d4a024]"></div>
+
+  <main class="max-w-3xl mx-auto px-3 py-4">
+
+    <!-- TAB 1: LIVE -->
+    <section id="tab-live" class="tab-content space-y-4">
+      <div id="videoSection" class="hidden bg-black rounded-2xl overflow-hidden shadow-md border-2 border-[#d4a024]">
+        <div class="bg-rose-600 text-white text-xs font-bold px-3 py-1 flex items-center justify-between">
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 bg-white rounded-full animate-ping"></span> সরাসরি ভিডিও (LIVE)</span>
+          <span class="text-[10px]">নাহদাতুল উলুম মাদ্রাসা মাঠ</span>
+        </div>
+        <div class="aspect-video w-full">
+          <iframe id="liveVideoIframe" class="w-full h-full" src="" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        </div>
+      </div>
+
+      <div id="liveMatchContainer"></div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2">
+        <div class="flex items-center justify-between flex-wrap gap-1">
+          <h3 class="font-bold text-[#0b3b6e] text-sm">📌 মাঠ ও খেলার নিয়ম</h3>
+          <span class="text-[11px] bg-emerald-50 text-[#157347] border border-emerald-200 px-2.5 py-0.5 rounded-full font-bold" id="rulesSummaryBadge"></span>
+        </div>
+        <p class="text-xs text-slate-600"><strong>📍 ভেন্যু:</strong> <span id="cardVenueText"></span></p>
+        <button onclick="openMessageCenter('custom')" class="w-full bg-[#25D366]/10 text-[#128C7E] border border-[#25D366]/30 text-xs font-bold py-2 rounded-xl">💬 WhatsApp / Messenger গ্রুপে নোটিশ পাঠান</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: MATCHES -->
+    <section id="tab-matches" class="tab-content hidden space-y-4">
+      <div class="admin-only hidden bg-blue-50 border border-blue-200 rounded-2xl p-3 space-y-2">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="generateFixtures()" class="flex-1 bg-[#0b3b6e] text-white text-xs font-bold py-2.5 px-3 rounded-xl">⚡ অটো ফিক্সচার</button>
+          <button onclick="openInstantMatchModal()" class="flex-1 bg-[#157347] text-white text-xs font-bold py-2.5 px-3 rounded-xl">➕ তাৎক্ষণিক ম্যাচ</button>
+        </div>
+        <p class="text-[11px] text-[#0b3b6e]">* যে দল মাঠে উপস্থিত আছে, তার পাশের <strong>"▶ শুরু"</strong> বাটনে ক্লিক করলেই খেলা লাইভ হয়ে যাবে।</p>
+      </div>
+
+      <div>
+        <h3 class="font-bold text-[#0b3b6e] mb-2 flex items-center justify-between text-sm">
+          <span>⏳ আসন্ন / পেন্ডিং ম্যাচ</span>
+          <span id="pendingCount" class="text-xs bg-slate-200 px-2 py-0.5 rounded-full">0</span>
+        </h3>
+        <div id="pendingMatchesList" class="space-y-2.5"></div>
+      </div>
+
+      <div class="pt-2">
+        <h3 class="font-bold text-[#157347] mb-2 flex items-center justify-between text-sm">
+          <span>✅ সম্পন্ন হওয়া ম্যাচ (কারেকশন সুবিধা)</span>
+          <span id="completedCount" class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">0</span>
+        </h3>
+        <div id="completedMatchesList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: STANDINGS & KNOCKOUT -->
+    <section id="tab-standings" class="tab-content hidden space-y-4">
+      <div class="flex justify-end">
+        <button onclick="openMessageCenter('standings')" class="bg-[#0b3b6e] text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-sm">📲 পয়েন্ট টেবিল শেয়ার করুন</button>
+      </div>
+      <div id="pointsTablesContainer" class="space-y-4"></div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border-2 border-[#d4a024]/60">
+        <div class="flex items-center justify-between mb-3 gap-2">
+          <h3 class="font-bold text-[#0b3b6e] text-sm">🏆 সেমিফাইনাল ও ফাইনাল</h3>
+          <button onclick="syncKnockoutsFromStandings()" class="admin-only hidden text-[11px] bg-[#d4a024] text-slate-900 font-bold px-2.5 py-1.5 rounded-lg">🔄 টেবিল থেকে আপডেট</button>
+        </div>
+        <div id="knockoutContainer" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TEAMS & COMMITTEE -->
+    <section id="tab-teams" class="tab-content hidden space-y-5">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-[#0b3b6e] text-sm flex items-center gap-1.5">👥 পরিচালনা কমিটি</h3>
+          <button onclick="openCommitteeModal()" class="admin-only hidden bg-[#0b3b6e] text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">➕ সদস্য যোগ</button>
+        </div>
+        <div id="committeeContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <div class="admin-only hidden bg-white rounded-2xl p-3 shadow-sm border border-slate-200 space-y-2">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openTeamModal()" class="flex-1 bg-[#157347] text-white text-xs font-bold py-2.5 px-3 rounded-xl">➕ নতুন দল ও ছবি যোগ</button>
+          <button onclick="openGroupModal()" class="flex-1 bg-[#0b3b6e] text-white text-xs font-bold py-2.5 px-3 rounded-xl">📁 গ্রুপ যোগ / পরিবর্তন</button>
+          <button onclick="autoShuffleTeams()" class="w-full bg-[#d4a024] text-slate-900 text-xs font-bold py-2 px-3 rounded-xl">🎲 অটো লটারি (গ্রুপে ভাগ করুন)</button>
+        </div>
+      </div>
+
+      <div id="teamsContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- TAB 5: PRIVATE ADMIN ACCOUNTS -->
+    <section id="tab-accounts" class="tab-content hidden space-y-4">
+      <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5 text-[11px] text-[#0b3b6e] font-semibold">
+        🔒 এই হিসাবের পাতাটি শুধুমাত্র অ্যাডমিনের জন্য। প্লেয়ার বা দর্শকরা এটি দেখতে পাবেন না।
+      </div>
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-[#157347] text-white rounded-2xl p-3"><p class="text-[11px] opacity-90">মোট জমা</p><p id="accTotalIncome" class="text-lg font-bold">৳০</p></div>
+        <div class="bg-rose-600 text-white rounded-2xl p-3"><p class="text-[11px] opacity-90">মোট খরচ</p><p id="accTotalExpense" class="text-lg font-bold">৳০</p></div>
+        <div class="bg-[#0b3b6e] text-white rounded-2xl p-3 border border-[#d4a024]"><p class="text-[11px] text-amber-200">হাতে ক্যাশ</p><p id="accBalance" class="text-lg font-bold">৳০</p></div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="openTransactionModal()" class="w-full bg-[#157347] text-white text-xs font-bold py-2.5 rounded-xl shadow-sm">➕ নতুন আয় বা খরচ</button>
+        <button onclick="exportTournamentPDF('finance')" class="w-full bg-[#0b3b6e] text-white text-xs font-bold py-2.5 rounded-xl shadow-sm">📄 হিসাব PDF</button>
+      </div>
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+        <h3 class="font-bold text-[#0b3b6e] text-sm mb-2">📒 আয়-ব্যয়ের তালিকা</h3>
+        <div id="accTransactionsList" class="divide-y divide-slate-100 text-xs"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Nav -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-40 shadow-lg">
+    <div id="bottomNavGrid" class="max-w-3xl mx-auto grid grid-cols-4 text-center text-[11px] text-slate-500">
+      <button onclick="switchTab('live')" id="nav-live" class="py-2 flex flex-col items-center gap-0.5 tab-active"><span class="text-lg">🔴</span><span>লাইভ</span></button>
+      <button onclick="switchTab('matches')" id="nav-matches" class="py-2 flex flex-col items-center gap-0.5"><span class="text-lg">🏸</span><span>ম্যাচ</span></button>
+      <button onclick="switchTab('standings')" id="nav-standings" class="py-2 flex flex-col items-center gap-0.5"><span class="text-lg">🏆</span><span>টেবিল</span></button>
+      <button onclick="switchTab('teams')" id="nav-teams" class="py-2 flex flex-col items-center gap-0.5"><span class="text-lg">👥</span><span>দল ও কমিটি</span></button>
+      <button onclick="switchTab('accounts')" id="nav-accounts" class="admin-only hidden py-2 flex flex-col items-center gap-0.5"><span class="text-lg">🔒</span><span>গোপন হিসাব</span></button>
+    </div>
+  </nav>
+
+  <!-- Modal -->
+  <div id="modalOverlay" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+    <div id="modalBox" class="bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5 shadow-2xl border-t-4 border-[#0b3b6e]"></div>
+  </div>
+
+<script>
+// ================= ONLINE LIVE SYNC CONFIG =================
+const FIREBASE_DB_URL = "https://brothers-badminton-default-rtdb.asia-southeast1.firebasedatabase.app"; 
+
+const STORAGE_KEY = 'brothers_samity_pro_v4';
+const gId = id => document.getElementById(id);
+
+// ব্রাদার্স সমবায় সমিতির মূল লোগোর আদলে সুন্দর ভেক্টর ব্যাকআপ লোগো
+const DEFAULT_CLUB_LOGO = 'data:image/jpeg;base64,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';
+
+const defaultAvatar = (text, bg = '%230b3b6e') => `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140"><rect width="140" height="140" fill="${bg}"/><text x="50%" y="54%" font-size="48" font-family="sans-serif" font-weight="bold" fill="white" text-anchor="middle" dominant-baseline="middle">${encodeURIComponent(text)}</text></svg>`;
+
+function getDemoData() {
+  return {
+    updatedAt: Date.now(),
+    settings: {
+      title: 'ব্যাডমিন্টন টুর্নামেন্ট ২০২৬',
+      venue: 'হাকিম পল্টি, রাসেল ভাইয়ের গ্যারেজ সংলগ্ন, নাহদাতুল উলুম মাদ্রাসা মাঠ',
+      logoData: '', tagline: 'ঐক্য, সহযোগিতা ও সমৃদ্ধির অঙ্গীকার', pin: '1234', targetPoints: 15, bestOf: 1, deuce: true, maxPoints: 21, youtubeUrl: ''
+    },
+    committee: [
+      { id: 'c1', name: 'রাসেল ভাই', role: 'সভাপতি ও প্রধান আয়োজক', phone: '01700000001', photo: defaultAvatar('রা', '%230b3b6e') },
+      { id: 'c2', name: 'পরিচালনা সম্পাদক', role: 'টুর্নামেন্ট ও রেফারি', phone: '01700000002', photo: defaultAvatar('প', '%23157347') }
+    ],
+    groups: [{ id: 'g1', name: 'গ্রুপ এ' }, { id: 'g2', name: 'গ্রুপ বি' }],
+    teams: [
+      { id: 't1', name: 'ব্রাদার্স টাইগার্স', groupId: 'g1', p1Name: 'রাফি', p1Phone: '01711111111', p1Photo: defaultAvatar('রা', '%230b3b6e'), p2Name: 'সাকিব', p2Phone: '', p2Photo: defaultAvatar('সা', '%23157347') },
+      { id: 't2', name: 'মাদ্রাসা ওয়ারিয়র্স', groupId: 'g1', p1Name: 'তানভীর', p1Phone: '01722222222', p1Photo: defaultAvatar('তা', '%230b3b6e'), p2Name: 'নাহিদ', p2Phone: '', p2Photo: defaultAvatar('না', '%23157347') },
+      { id: 't3', name: 'হাকিম পল্টি স্টার্স', groupId: 'g1', p1Name: 'রিয়াদ', p1Phone: '', p1Photo: defaultAvatar('রি', '%230b3b6e'), p2Name: 'জয়', p2Phone: '', p2Photo: defaultAvatar('জ', '%23157347') },
+      { id: 't4', name: 'গ্যারেজ ফ্যালকন', groupId: 'g2', p1Name: 'ইমন', p1Phone: '', p1Photo: defaultAvatar('ই', '%230b3b6e'), p2Name: 'আরিফ', p2Phone: '', p2Photo: defaultAvatar('আ', '%23157347') },
+      { id: 't5', name: 'সমিতি ঈগলস', groupId: 'g2', p1Name: 'সুজন', p1Phone: '', p1Photo: defaultAvatar('সু', '%230b3b6e'), p2Name: 'মেহেদী', p2Phone: '', p2Photo: defaultAvatar('মে', '%23157347') },
+      { id: 't6', name: 'থান্ডার বয়েজ', groupId: 'g2', p1Name: 'কামাল', p1Phone: '', p1Photo: defaultAvatar('কা', '%230b3b6e'), p2Name: 'হাসান', p2Phone: '', p2Photo: defaultAvatar('হা', '%23157347') }
+    ],
+    matches: [
+      { id: 'm1', round: 'group', groupId: 'g1', team1Id: 't1', team2Id: 't2', status: 'completed', sets: [[15, 11]], currentSet: [0, 0], winnerId: 't1', walkover: false },
+      { id: 'm2', round: 'group', groupId: 'g2', team1Id: 't4', team2Id: 't5', status: 'live', sets: [], currentSet: [11, 8], winnerId: null, walkover: false },
+      { id: 'm3', round: 'group', groupId: 'g1', team1Id: 't1', team2Id: 't3', status: 'pending', sets: [], currentSet: [0, 0], winnerId: null, walkover: false }
+    ],
+    transactions: []
+  };
+}
+
+let state = loadState();
+if (!state.settings.logoData) state.settings.logoData = DEFAULT_CLUB_LOGO;
+let isAdmin = false;
+let activeTab = 'live';
+let lastLocalSave = 0;
+
+function loadState() {
+  const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('brothers_samity_pro_v3');
+  if (saved) { try { return JSON.parse(saved); } catch(e) {} }
+  const demo = getDemoData();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(demo));
+  return demo;
+}
+
+function saveState() {
+  state.updatedAt = Date.now();
+  lastLocalSave = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  renderAll();
+  const url = (FIREBASE_DB_URL || '').replace(/\/+$/, '');
+  if (url) fetch(`${url}/tournament.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(publicState()) }).catch(()=>{});
+}
+
+function initFirebaseLiveSync() {
+  const url = (FIREBASE_DB_URL || '').replace(/\/+$/, '');
+  if (!url) return;
+  const sync = () => {
+    if (Date.now() - lastLocalSave < 2500) return;
+    fetch(`${url}/tournament.json`).then(r => r.json()).then(data => {
+      if (data && data.settings && data.updatedAt > (state.updatedAt || 0)) {
+        state = data; localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); renderAll();
+      }
+    }).catch(()=>{});
+  };
+  sync(); setInterval(sync, 3000);
+}
+
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+const esc = s => !s ? '' : String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+function showToast(msg) { const t = gId('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.add('hidden'), 2800); }
+function confirmDelete(message = 'এই তথ্যটি স্থায়ীভাবে মুছে যাবে। আপনি কি নিশ্চিত?') { return window.confirm('⚠️ সতর্কতা\n\n' + message + '\n\nমুছে ফেললে এই কাজটি আর ফিরিয়ে আনা যাবে না।\n\nআপনি কি নিশ্চিতভাবে ডিলিট করতে চান?'); }
+
+function formatBDPhone(ph) { let p = (ph||'').replace(/[^0-9]/g,''); if(p.startsWith('01')&&p.length===11) p='88'+p; return p; }
+function openWhatsApp(ph, txt) { const p = formatBDPhone(ph); window.open(p ? `https://wa.me/${p}?text=${encodeURIComponent(txt)}` : `https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank'); }
+
+// ================= NAV & ADMIN =================
+function switchTab(tab) {
+  if (tab === 'accounts' && !isAdmin) tab = 'live';
+  activeTab = tab;
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+  gId('tab-' + tab).classList.remove('hidden');
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('tab-active'));
+  gId('nav-' + tab).classList.add('tab-active');
+  renderAll();
+}
+
+function handleAdminBtn() {
+  if (isAdmin) { isAdmin = false; if (activeTab==='accounts') switchTab('live'); else renderAll(); showToast('ভিউয়ার মোড চালু'); return; }
+  openModal(`<h3 class="font-bold text-lg text-[#0b3b6e] mb-1">🔐 অ্যাডমিন লগইন</h3><p class="text-xs text-slate-500 mb-3">এডিট, স্কোরিং ও ডেটা সরানোর জন্য পিন দিন (ডিফল্ট: <strong>1234</strong>)</p><input id="pinInput" type="password" inputmode="numeric" placeholder="পিন লিখুন" class="w-full border rounded-xl px-3 py-2.5 text-center text-lg tracking-widest mb-3"><div class="flex gap-2"><button onclick="closeModal()" class="flex-1 py-2 bg-slate-100 rounded-xl text-sm">বাতিল</button><button onclick="verifyPin()" class="flex-1 py-2 bg-[#0b3b6e] text-white rounded-xl font-bold text-sm">লগইন</button></div>`);
+  setTimeout(() => gId('pinInput')?.focus(), 100);
+}
+function verifyPin() { if (gId('pinInput').value.trim() === state.settings.pin) { isAdmin = true; closeModal(); renderAll(); showToast('✅ অ্যাডমিন মোড চালু'); } else showToast('❌ ভুল পিন!'); }
+function openModal(html) { gId('modalBox').innerHTML = html; gId('modalOverlay').classList.remove('hidden'); }
+function closeModal() { gId('modalOverlay').classList.add('hidden'); }
+
+function getYouTubeEmbedUrl(url) {
+  const m = (url||'').match(/(?:youtube\.com\/(?:watch\?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  return m ? `https://www.youtube.com/embed/${m[1]}?autoplay=0&rel=0` : '';
+}
+
+// হাই-কোয়ালিটি ইমেজ কম্প্রেশন (যাতে প্লেয়ারদের ছবি বড় করলে একদম ক্লিয়ার থাকে)
+function compressImage(file, maxDim, cb) {
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); let w = img.width, h = img.height;
+      if (w > h && w > maxDim) { h *= maxDim/w; w = maxDim; } else if (h >= w && h > maxDim) { w *= maxDim/h; h = maxDim; }
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, w, h);
+      cb(c.toDataURL('image/jpeg', 0.88));
+    };
+    img.src = e.target.result;
+  };
+  r.readAsDataURL(file);
+}
+
+// ================= LIVE WIN PERCENTAGE CALCULATOR =================
+function getLiveWinProbability(m) {
+  const s0 = m.currentSet[0], s1 = m.currentSet[1];
+  const tp = Math.max(5, Number(state.settings.targetPoints) || 15);
+  const w0 = m.sets.filter(s => s[0] > s[1]).length;
+  const w1 = m.sets.filter(s => s[1] > s[0]).length;
+
+  if (s0 === 0 && s1 === 0 && w0 === 0 && w1 === 0) return { p1: 50, p2: 50 };
+
+  const progress = Math.min(1.2, Math.max(s0, s1) / tp);
+  const setAdv = (s0 - s1) * (0.22 + 0.20 * progress);
+  const setsAdv = (w0 - w1) * 1.45;
+  const prob1 = 1 / (1 + Math.exp(-(setAdv + setsAdv)));
+  const p1 = Math.max(5, Math.min(95, Math.round(prob1 * 100)));
+  return { p1, p2: 100 - p1 };
+}
+
+// ================= MESSAGING =================
+function openMessageCenter(mode, matchId = null) {
+  let msg = `📢 *ব্রাদার্স সমবায় সমিতি — জরুরি নোটিশ*\n📍 মাঠ: ${state.settings.venue}\n\nসবাইকে যথাসময়ে মাঠে উপস্থিত থাকার জন্য অনুরোধ করা হলো।`, title = '📢 গ্রুপ ও প্লেয়ার মেসেজ';
+  if (mode === 'match' && matchId) {
+    const m = state.matches.find(x => x.id === matchId);
+    if (m) {
+      const t1 = getTeam(m.team1Id), t2 = getTeam(m.team2Id);
+      title = '🏸 মাঠে আসার মেসেজ';
+      msg = `🏸 *খেলা শুরু হচ্ছে — দ্রুত মাঠে আসুন!*\n\n🏆 ব্রাদার্স সমবায় সমিতি\n⚔️ *${t1.name}* (${t1.p1Name} ও ${t1.p2Name})\n   বনাম\n⚔️ *${t2.name}* (${t2.p1Name} ও ${t2.p2Name})\n\n📍 ভেন্যু: ${state.settings.venue}`;
+    }
+  } else if (mode === 'standings') {
+    title = '📊 পয়েন্ট টেবিল শেয়ার';
+    msg = `🏆 *ব্রাদার্স সমবায় সমিতি — ${state.settings.title}*\n📍 ${state.settings.venue}\n\n📊 *পয়েন্ট টেবিল:*\n`;
+    state.groups.forEach(g => { msg += `\n*${g.name}:*\n`; calculateGroupStandings(g.id).forEach((r,i) => { msg += `${i+1}. ${r.team.name} — পয়েন্ট: ${r.pts} (জয়: ${r.w}, হার: ${r.l})\n`; }); });
+  }
+
+  const contacts = [
+    ...state.committee.filter(c=>c.phone).map(c=>`<button onclick="openWhatsApp('${esc(c.phone)}', gId('msgBoxText').value)" class="text-left bg-blue-50 border border-blue-200 px-2.5 py-1.5 rounded-lg text-[11px] flex justify-between"><span><strong>${esc(c.name)}</strong> (${esc(c.role)})</span><span class="text-[#128C7E] font-bold">💬 WA</span></button>`),
+    ...state.teams.flatMap(t => [t.p1Phone?{n:`${t.p1Name} (${t.name})`,p:t.p1Phone}:null, t.p2Phone?{n:`${t.p2Name} (${t.name})`,p:t.p2Phone}:null].filter(Boolean)).map(x=>`<button onclick="openWhatsApp('${esc(x.p)}', gId('msgBoxText').value)" class="text-left bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-lg text-[11px] flex justify-between"><span>${esc(x.n)}</span><span class="text-[#128C7E] font-bold">💬 WA</span></button>`)
+  ].join('');
+
+  openModal(`<h3 class="font-bold text-base text-[#0b3b6e] mb-2">${title}</h3><textarea id="msgBoxText" rows="6" class="w-full border rounded-xl p-2.5 text-xs">${esc(msg)}</textarea><div class="grid grid-cols-2 gap-2 mt-2"><button onclick="openWhatsApp('', gId('msgBoxText').value)" class="bg-[#25D366] text-white font-bold text-xs py-2.5 rounded-xl">💬 WhatsApp গ্রুপ</button><button onclick="shareToMessenger()" class="bg-[#0084FF] text-white font-bold text-xs py-2.5 rounded-xl">📘 Messenger / শেয়ার</button></div><button onclick="navigator.clipboard?.writeText(gId('msgBoxText').value);showToast('✅ কপি হয়েছে!')" class="w-full mt-2 bg-slate-100 text-slate-700 font-bold text-xs py-2 rounded-xl">📋 কপি করুন</button><div class="mt-3 pt-2 border-t space-y-1.5 max-h-36 overflow-y-auto">${contacts}</div><button onclick="closeModal()" class="w-full mt-3 py-2 bg-slate-200 rounded-xl text-xs font-bold">বন্ধ করুন</button>`);
+}
+function shareToMessenger() {
+  const txt = gId('msgBoxText').value;
+  if (navigator.share) navigator.share({ title: 'ব্রাদার্স সমবায় সমিতি', text: txt }).catch(()=>{});
+  else { navigator.clipboard?.writeText(txt); showToast('✅ কপি হয়েছে! Messenger-এ পেস্ট করুন'); window.open('https://m.me/', '_blank'); }
+}
+
+// ================= RENDER =================
+function renderAll() {
+  const logoEl = gId('headerLogo');
+  logoEl.onerror = function() { this.onerror = null; this.src = DEFAULT_CLUB_LOGO; };
+  logoEl.src = state.settings.logoData || DEFAULT_CLUB_LOGO;
+
+  gId('headerTitle').textContent = state.settings.title;
+  if (gId('headerTagline')) gId('headerTagline').textContent = state.settings.tagline || 'ঐক্য, সহযোগিতা ও সমৃদ্ধির অঙ্গীকার';
+  gId('headerVenue').textContent = '📍 ' + state.settings.venue;
+  gId('cardVenueText').textContent = state.settings.venue;
+  gId('rulesSummaryBadge').textContent = `${state.settings.targetPoints} পয়েন্ট • ${state.settings.bestOf} সেট • ${state.settings.deuce ? 'ডিউস চালু' : 'সরাসরি জয়'}`;
+
+  gId('adminBadgeIcon').textContent = isAdmin ? '🔓' : '🔒';
+  gId('adminBadgeText').textContent = isAdmin ? 'অ্যাডমিন চালু' : 'অ্যাডমিন';
+  gId('settingsBtn').classList.toggle('hidden', !isAdmin);
+  document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
+  gId('bottomNavGrid').className = `max-w-3xl mx-auto grid ${isAdmin ? 'grid-cols-5' : 'grid-cols-4'} text-center text-[11px] text-slate-500`;
+
+  renderLiveTab(); renderMatchesTab(); renderStandingsTab(); renderTeamsTab();
+  if (isAdmin) renderAccountsTab();
+}
+
+const getTeam = id => state.teams.find(t => t.id === id) || { id:'', name:'অনির্ধারিত দল', p1Name:'-', p2Name:'-', p1Photo:defaultAvatar('?'), p2Photo:defaultAvatar('?') };
+const getGroupName = id => !id ? 'নকআউট' : (state.groups.find(g => g.id === id)?.name || 'গ্রুপ');
+const formatSets = m => { const a = [...m.sets]; if(m.status==='live') a.push(m.currentSet); return a.length ? a.map(s=>`${s[0]}-${s[1]}`).join(' | ') : '০ - ০'; };
+
+function renderLiveTab() {
+  const embed = getYouTubeEmbedUrl(state.settings.youtubeUrl), vs = gId('videoSection'), ifr = gId('liveVideoIframe');
+  if (embed) { vs.classList.remove('hidden'); if (ifr.src !== embed) ifr.src = embed; } else { vs.classList.add('hidden'); ifr.src = ''; }
+
+  const m = state.matches.find(x => x.status === 'live'), box = gId('liveMatchContainer');
+  if (!m) { box.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center shadow-sm border"><div class="text-4xl mb-2">🏸</div><h3 class="font-bold text-[#0b3b6e]">এই মুহূর্তে কোনো লাইভ ম্যাচ চলছে না</h3><p class="text-xs text-slate-500 mt-1">খেলা শুরু হলেই এখানে লাইভ স্কোর ও পার্সেন্টেজ দেখা যাবে।</p>${isAdmin?`<button onclick="switchTab('matches')" class="mt-3 bg-[#157347] text-white text-xs font-bold px-4 py-2 rounded-xl">ম্যাচ শুরু করুন</button>`:''}</div>`; return; }
+
+  const t1 = getTeam(m.team1Id), t2 = getTeam(m.team2Id);
+  const rLabel = m.round==='group'?getGroupName(m.groupId):(m.round==='semi'?'সেমিফাইনাল':'🏆 মেগা ফাইনাল');
+  const w1 = m.sets.filter(s=>s[0]>s[1]).length, w2 = m.sets.filter(s=>s[1]>s[0]).length;
+  const prob = getLiveWinProbability(m);
+  const leadText = prob.p1 === prob.p2 ? '⚖️ সমান সমান লড়াই' : `⚡ এগিয়ে: ${prob.p1 > prob.p2 ? t1.name : t2.name}`;
+
+  box.innerHTML = `<div class="bg-gradient-to-br from-[#082b52] via-[#0b3b6e] to-[#0f4d36] text-white rounded-2xl p-4 shadow-xl border-2 border-[#d4a024]">
+    <div class="flex items-center justify-between mb-3">
+      <span class="inline-flex items-center gap-1.5 bg-rose-600 text-[11px] font-bold px-2.5 py-0.5 rounded-full"><span class="w-2 h-2 bg-white rounded-full animate-pulse"></span> LIVE • মাঠ-১</span>
+      <span class="text-xs text-amber-300 font-semibold">${esc(rLabel)} • সেট ${m.sets.length+1}/${state.settings.bestOf}</span>
+    </div>
+
+    <div class="grid grid-cols-11 items-center gap-1.5 text-center">
+      <!-- Team 1 Big Clear Photos -->
+      <div class="col-span-4 flex flex-col items-center cursor-pointer" onclick="openPlayerProfile('${t1.id}')">
+        <div class="flex items-center justify-center -space-x-2 mb-2">
+          <img src="${t1.p1Photo}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover object-top border-2 border-[#d4a024] bg-white shadow-md">
+          <img src="${t1.p2Photo}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover object-top border-2 border-[#d4a024] bg-white shadow-md">
+        </div>
+        <p class="font-bold text-sm leading-tight">${esc(t1.name)}</p>
+        <p class="text-[11px] text-blue-100 truncate w-full">${esc(t1.p1Name)} ও ${esc(t1.p2Name)}</p>
+        ${state.settings.bestOf>1?`<span class="mt-1 text-[10px] bg-white/15 px-2 py-0.5 rounded-full">সেট: ${w1}</span>`:''}
+      </div>
+
+      <!-- Center Score -->
+      <div class="col-span-3 flex flex-col items-center">
+        <div class="text-3xl sm:text-4xl font-extrabold text-[#ffd15c] drop-shadow">${m.currentSet[0]} <span class="text-white/40 text-xl">:</span> ${m.currentSet[1]}</div>
+        ${m.sets.length?`<p class="text-[10px] text-amber-100 mt-1">${m.sets.map(s=>`${s[0]}-${s[1]}`).join(', ')}</p>`:''}
+      </div>
+
+      <!-- Team 2 Big Clear Photos -->
+      <div class="col-span-4 flex flex-col items-center cursor-pointer" onclick="openPlayerProfile('${t2.id}')">
+        <div class="flex items-center justify-center -space-x-2 mb-2">
+          <img src="${t2.p1Photo}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover object-top border-2 border-emerald-300 bg-white shadow-md">
+          <img src="${t2.p2Photo}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover object-top border-2 border-emerald-300 bg-white shadow-md">
+        </div>
+        <p class="font-bold text-sm leading-tight">${esc(t2.name)}</p>
+        <p class="text-[11px] text-emerald-100 truncate w-full">${esc(t2.p1Name)} ও ${esc(t2.p2Name)}</p>
+        ${state.settings.bestOf>1?`<span class="mt-1 text-[10px] bg-white/15 px-2 py-0.5 rounded-full">সেট: ${w2}</span>`:''}
+      </div>
+    </div>
+
+    <!-- Live Win Percentage Bar (সম্ভাব্য জয় ও কে এগিয়ে আছে) -->
+    <div class="mt-4 bg-black/25 rounded-xl p-2.5 border border-white/10">
+      <div class="flex items-center justify-between text-[11px] font-bold mb-1.5">
+        <span class="text-[#ffd15c]">${esc(t1.name)} ${prob.p1}%</span>
+        <span class="text-[10px] bg-white/15 px-2 py-0.5 rounded-full text-white">${esc(leadText)}</span>
+        <span class="text-emerald-300">${prob.p2}% ${esc(t2.name)}</span>
+      </div>
+      <div class="w-full h-2.5 bg-emerald-500 rounded-full overflow-hidden flex shadow-inner">
+        <div class="bg-[#d4a024] h-full transition-all duration-500" style="width: ${prob.p1}%"></div>
+      </div>
+    </div>
+
+    ${isAdmin?`<div class="mt-3 pt-3 border-t border-white/20 space-y-2"><div class="grid grid-cols-2 gap-2.5"><div class="flex gap-1"><button onclick="updateScore('${m.id}',0,-1)" class="w-10 bg-white/15 py-2.5 rounded-xl font-bold text-sm">-১</button><button onclick="updateScore('${m.id}',0,1)" class="flex-1 bg-[#d4a024] text-slate-900 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm">+১ (${esc(t1.name)})</button></div><div class="flex gap-1"><button onclick="updateScore('${m.id}',1,1)" class="flex-1 bg-[#157347] py-2.5 rounded-xl font-extrabold text-xs sm:text-sm border border-emerald-400/40">+১ (${esc(t2.name)})</button><button onclick="updateScore('${m.id}',1,-1)" class="w-10 bg-white/15 py-2.5 rounded-xl font-bold text-sm">-১</button></div></div><div class="flex gap-2 text-xs"><button onclick="pauseLiveMatch('${m.id}')" class="flex-1 bg-white/15 py-2 rounded-xl font-semibold">⏸ পজ</button><button onclick="openWalkoverModal('${m.id}')" class="flex-1 bg-rose-600 py-2 rounded-xl font-semibold">🏳️ ওয়াকওভার</button></div></div>`:''}
+  </div>`;
+}
+
+function updateScore(id, idx, delta) {
+  const m = state.matches.find(x => x.id === id); if (!m || m.status !== 'live') return;
+  m.currentSet[idx] = Math.max(0, m.currentSet[idx] + delta);
+  const s0 = m.currentSet[0], s1 = m.currentSet[1], tp = +state.settings.targetPoints, cap = +state.settings.maxPoints;
+  let win = null;
+  if (!state.settings.deuce) { if (s0>=tp) win=0; else if (s1>=tp) win=1; }
+  else { if ((s0>=tp && s0-s1>=2) || s0>=cap) win=0; else if ((s1>=tp && s1-s0>=2) || s1>=cap) win=1; }
+  if (win !== null) {
+    m.sets.push([s0, s1]); m.currentSet = [0, 0];
+    const needed = Math.ceil(+state.settings.bestOf / 2), w0 = m.sets.filter(s=>s[0]>s[1]).length, w1 = m.sets.filter(s=>s[1]>s[0]).length;
+    if (w0 >= needed || w1 >= needed) { m.status = 'completed'; m.winnerId = w0>w1?m.team1Id:m.team2Id; showToast(`🏆 অটো-উইন! ${getTeam(m.winnerId).name} জয়ী!`); }
+    else showToast('✅ সেট সম্পন্ন! পরের সেট শুরু');
+  }
+  saveState();
+}
+
+function pauseLiveMatch(id) { const m = state.matches.find(x=>x.id===id); if(m){ m.status='pending'; saveState(); showToast('ম্যাচ পজ করা হয়েছে'); } }
+function openWalkoverModal(id) {
+  const m = state.matches.find(x=>x.id===id); if(!m) return; const t1=getTeam(m.team1Id), t2=getTeam(m.team2Id);
+  openModal(`<h3 class="font-bold text-lg text-[#0b3b6e] mb-2">🏳️ ওয়াকওভার</h3><div class="space-y-2"><button onclick="giveWalkover('${m.id}','${t1.id}')" class="w-full py-2.5 bg-[#0b3b6e] text-white rounded-xl font-bold text-sm">${esc(t1.name)} জয়ী</button><button onclick="giveWalkover('${m.id}','${t2.id}')" class="w-full py-2.5 bg-[#157347] text-white rounded-xl font-bold text-sm">${esc(t2.name)} জয়ী</button><button onclick="closeModal()" class="w-full py-2 bg-slate-100 rounded-xl text-sm">বাতিল</button></div>`);
+}
+function giveWalkover(id, wid) {
+  const m = state.matches.find(x=>x.id===id); if(m){ m.status='completed'; m.winnerId=wid; m.walkover=true; if(!m.sets.length){ const tp=+state.settings.targetPoints; m.sets=[wid===m.team1Id?[tp,0]:[0,tp]]; } closeModal(); saveState(); showToast(`ওয়াকওভারে ${getTeam(wid).name} জয়ী!`); }
+}
+
+// ================= MATCHES =================
+function renderMatchesTab() {
+  const pending = state.matches.filter(m=>m.status==='pending'), completed = state.matches.filter(m=>m.status==='completed').slice().reverse();
+  gId('pendingCount').textContent = pending.length; gId('completedCount').textContent = completed.length;
+
+  gId('pendingMatchesList').innerHTML = pending.length ? pending.map(m => {
+    const t1 = getTeam(m.team1Id), t2 = getTeam(m.team2Id), label = m.round==='group'?getGroupName(m.groupId):(m.round==='semi'?'সেমিফাইনাল':'🏆 ফাইনাল');
+    return `<div class="bg-white rounded-2xl p-3 shadow-sm border flex items-center justify-between gap-2"><div class="flex-1 min-w-0"><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#0b3b6e]">${esc(label)}</span><div class="font-bold text-sm mt-1 truncate">${esc(t1.name)} <span class="text-slate-400 font-normal text-xs">vs</span> ${esc(t2.name)}</div></div><div class="flex items-center gap-1 shrink-0"><button onclick="openMessageCenter('match','${m.id}')" class="bg-[#25D366]/15 text-[#128C7E] text-xs font-bold px-2.5 py-2 rounded-xl">📢 ডাক</button>${isAdmin?`<button onclick="startMatch('${m.id}')" class="bg-[#157347] text-white text-xs font-bold px-2.5 py-2 rounded-xl">▶ শুরু</button><button onclick="deleteMatch('${m.id}')" class="p-1.5 text-rose-500 text-xs">🗑️</button>`:''}</div></div>`;
+  }).join('') : `<div class="bg-white rounded-xl p-4 text-center text-xs text-slate-400">কোনো পেন্ডিং ম্যাচ নেই</div>`;
+
+  gId('completedMatchesList').innerHTML = completed.length ? completed.map(m => {
+    const t1 = getTeam(m.team1Id), t2 = getTeam(m.team2Id), label = m.round==='group'?getGroupName(m.groupId):(m.round==='semi'?'সেমিফাইনাল':'🏆 ফাইনাল');
+    return `<div class="bg-white rounded-2xl p-3 shadow-sm border flex items-center justify-between gap-2"><div class="flex-1 min-w-0"><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-[#157347]">${esc(label)}</span><div class="text-sm mt-1 truncate"><span class="${m.winnerId===t1.id?'font-bold text-[#157347]':'text-slate-600'}">${esc(t1.name)}</span> vs <span class="${m.winnerId===t2.id?'font-bold text-[#157347]':'text-slate-600'}">${esc(t2.name)}</span></div><div class="text-xs text-slate-500">স্কোর: <strong>${formatSets(m)}</strong> • জয়ী: <strong>${esc(getTeam(m.winnerId).name)}</strong></div></div>${isAdmin?`<button onclick="openEditMatchModal('${m.id}')" class="bg-slate-100 text-slate-700 text-xs font-bold px-2.5 py-1.5 rounded-xl shrink-0">✏️ এডিট</button>`:''}</div>`;
+  }).join('') : `<div class="bg-white rounded-xl p-4 text-center text-xs text-slate-400">কোনো ম্যাচ শেষ হয়নি</div>`;
+}
+
+function startMatch(id) { const l = state.matches.find(m=>m.status==='live'); if(l) l.status='pending'; const m = state.matches.find(x=>x.id===id); if(m){ m.status='live'; saveState(); switchTab('live'); showToast('🔴 খেলা লাইভ শুরু!'); } }
+function deleteMatch(id) { if(!confirmDelete('নির্বাচিত ম্যাচ ও তার ফলাফল মুছে যাবে।')) return; state.matches = state.matches.filter(m=>m.id!==id); saveState(); showToast('ম্যাচ মুছে ফেলা হয়েছে'); }
+function generateFixtures() {
+  let c = 0;
+  state.groups.forEach(g => { const gt = state.teams.filter(t=>t.groupId===g.id); for(let i=0;i<gt.length;i++) for(let j=i+1;j<gt.length;j++){ const a=gt[i].id, b=gt[j].id; if(!state.matches.some(m=>m.round==='group'&&((m.team1Id===a&&m.team2Id===b)||(m.team1Id===b&&m.team2Id===a)))){ state.matches.push({id:uid('m'),round:'group',groupId:g.id,team1Id:a,team2Id:b,status:'pending',sets:[],currentSet:[0,0],winnerId:null,walkover:false}); c++; } } });
+  showToast(c ? `⚡ ${c}টি ম্যাচ তৈরি হয়েছে` : 'সব ম্যাচ তৈরি আছে'); saveState();
+}
+function openInstantMatchModal() {
+  if (state.teams.length < 2) return showToast('কমপক্ষে ২টি দল যোগ করুন');
+  const opts = state.teams.map(t=>`<option value="${t.id}">${esc(t.name)} (${esc(getGroupName(t.groupId))})</option>`).join('');
+  openModal(`<h3 class="font-bold text-lg text-[#0b3b6e] mb-3">➕ তাৎক্ষণিক ম্যাচ</h3><div class="space-y-3 text-sm"><select id="imRound" class="w-full border rounded-xl p-2"><option value="group">গ্রুপ পর্ব</option><option value="semi">সেমিফাইনাল</option><option value="final">ফাইনাল</option></select><select id="imT1" class="w-full border rounded-xl p-2">${opts}</select><select id="imT2" class="w-full border rounded-xl p-2">${opts}</select><div class="flex gap-2"><button onclick="closeModal()" class="flex-1 py-2 bg-slate-100 rounded-xl">বাতিল</button><button onclick="createInstantMatch()" class="flex-1 py-2 bg-[#157347] text-white rounded-xl font-bold">শুরু করুন</button></div></div>`);
+}
+function createInstantMatch() {
+  const r=gId('imRound').value, t1=gId('imT1').value, t2=gId('imT2').value; if(t1===t2) return showToast('ভিন্ন দুটি দল দিন');
+  const m = {id:uid('m'),round:r,groupId:r==='group'?getTeam(t1).groupId:null,team1Id:t1,team2Id:t2,status:'pending',sets:[],currentSet:[0,0],winnerId:null,walkover:false};
+  state.matches.push(m); closeModal(); startMatch(m.id);
+}
+function openEditMatchModal(id) {
+  const m = state.matches.find(x=>x.id===id); if(!m) return; const t1=getTeam(m.team1Id), t2=getTeam(m.team2Id), s0=m.sets[0]||[0,0], s1=m.sets[1]||[0,0], s2=m.sets[2]||[0,0];
+  openModal(`<h3 class="font-bold text-lg text-[#0b3b6e] mb-2">✏️ স্কোর কারেকশন</h3><div class="space-y-2 text-sm"><div class="grid grid-cols-3 gap-2 text-center font-bold text-xs"><span>সেট</span><span>${esc(t1.name)}</span><span>${esc(t2.name)}</span></div><div class="grid grid-cols-3 gap-2 items-center"><span class="text-xs">সেট ১</span><input id="es1a" type="number" value="${s0[0]}" class="border rounded-lg p-1.5 text-center"><input id="es1b" type="number" value="${s0[1]}" class="border rounded-lg p-1.5 text-center"></div><div class="grid grid-cols-3 gap-2 items-center"><span class="text-xs">সেট ২</span><input id="es2a" type="number" value="${s1[0]}" class="border rounded-lg p-1.5 text-center"><input id="es2b" type="number" value="${s1[1]}" class="border rounded-lg p-1.5 text-center"></div><div class="grid grid-cols-3 gap-2 items-center"><span class="text-xs">সেট ৩</span><input id="es3a" type="number" value="${s2[0]}" class="border rounded-lg p-1.5 text-center"><input id="es3b" type="number" value="${s2[1]}" class="border rounded-lg p-1.5 text-center"></div><select id="eWinner" class="w-full border rounded-xl p-2"><option value="${t1.id}" ${m.winnerId===t1.id?'selected':''}>জয়ী: ${esc(t1.name)}</option><option value="${t2.id}" ${m.winnerId===t2.id?'selected':''}>জয়ী: ${esc(t2.name)}</option></select><div class="flex gap-2 pt-2"><button onclick="deleteMatch('${m.id}');closeModal();" class="px-3 py-2 bg-rose-100 text-rose-700 rounded-xl font-bold text-xs">ডিলিট</button><button onclick="closeModal()" class="flex-1 py-2 bg-slate-100 rounded-xl">বাতিল</button><button onclick="saveMatchCorrection('${m.id}')" class="flex-1 py-2 bg-[#0b3b6e] text-white rounded-xl font-bold">সেভ</button></div></div>`);
+}
+function saveMatchCorrection(id) {
+  const m = state.matches.find(x=>x.id===id); if(!m) return;
+  const sets = [[+gId('es1a').value,+gId('es1b').value],[+gId('es2a').value,+gId('es2b').value],[+gId('es3a').value,+gId('es3b').value]].filter(p=>p[0]>0||p[1]>0);
+  m.sets = sets.length?sets:[[0,0]]; m.winnerId = gId('eWinner').value; closeModal(); saveState(); showToast('✅ কারেকশন সেভ হয়েছে!');
+}
+
+// ================= STANDINGS & KNOCKOUT =================
+function calculateGroupStandings(gid) {
+  const st = {}; state.teams.filter(t=>t.groupId===gid).forEach(t=>st[t.id]={team:t,mp:0,w:0,l:0,sw:0,sl:0,pf:0,pa:0,pts:0});
+  state.matches.filter(m=>m.status==='completed'&&m.round==='group').forEach(m=>{
+    [m.team1Id,m.team2Id].forEach((tid,i)=>{
+      if(!st[tid]) return; st[tid].mp++; if(m.winnerId===tid){st[tid].w++;st[tid].pts+=2;}else st[tid].l++;
+      m.sets.forEach(s=>{ const f=i===0?s[0]:s[1], a=i===0?s[1]:s[0]; st[tid].pf+=f; st[tid].pa+=a; if(f>a) st[tid].sw++; else st[tid].sl++; });
+    });
+  });
+  return Object.values(st).sort((a,b)=>(b.pts-a.pts)||((b.sw-b.sl)-(a.sw-a.sl))||((b.pf-b.pa)-(a.pf-a.pa))||(b.pf-a.pf));
+}
+
+function renderStandingsTab() {
+  gId('pointsTablesContainer').innerHTML = state.groups.map(g => {
+    const rows = calculateGroupStandings(g.id);
+    return `<div class="bg-white rounded-2xl shadow-sm border overflow-hidden"><div class="bg-[#0b3b6e] text-white px-4 py-2 font-bold text-sm flex justify-between"><span>${esc(g.name)}</span><span class="text-[10px] text-amber-200 font-normal">SD: সেট | PD: পয়েন্ট</span></div><div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="bg-slate-50 text-slate-500 border-b"><tr><th class="py-2 px-3"># দল</th><th class="py-2 px-1.5 text-center">ম্যাচ</th><th class="py-2 px-1.5 text-center">জয়</th><th class="py-2 px-1.5 text-center">হার</th><th class="py-2 px-1.5 text-center">SD</th><th class="py-2 px-1.5 text-center">PD</th><th class="py-2 px-3 text-center">পয়েন্ট</th></tr></thead><tbody class="divide-y">${rows.map((r,i)=>{
+      const q=(state.groups.length===1&&i<4)||(state.groups.length===2&&i<2)||(state.groups.length>2&&i===0), sd=r.sw-r.sl, pd=r.pf-r.pa;
+      return `<tr class="${q?'bg-emerald-50/50':''}"><td class="py-2 px-3 font-bold flex items-center gap-1.5 cursor-pointer" onclick="openPlayerProfile('${r.team.id}')"><span class="w-4 h-4 rounded-full text-[10px] flex items-center justify-center ${q?'bg-[#157347] text-white':'bg-slate-200'}">${i+1}</span>${esc(r.team.name)}</td><td class="text-center">${r.mp}</td><td class="text-center text-[#157347] font-bold">${r.w}</td><td class="text-center text-rose-600">${r.l}</td><td class="text-center">${sd>0?'+'+sd:sd}</td><td class="text-center">${pd>0?'+'+pd:pd}</td><td class="text-center font-extrabold">${r.pts}</td></tr>`;
+    }).join('')||'<tr><td colspan="7" class="p-3 text-center text-slate-400">দল নেই</td></tr>'}</tbody></table></div></div>`;
+  }).join('');
+  renderKnockoutProjection();
+}
+
+function getProjectedKnockouts() {
+  const n=state.groups.length; let sf1=[null,null], sf2=[null,null];
+  if(n===1){ const r=calculateGroupStandings(state.groups[0].id); if(r.length>=4){sf1=[r[0].team,r[3].team];sf2=[r[1].team,r[2].team];}else if(r.length>=2) sf1=[r[0].team,r[1].team]; }
+  else if(n===2){ const a=calculateGroupStandings(state.groups[0].id),b=calculateGroupStandings(state.groups[1].id); if(a[0]&&b[1]) sf1=[a[0].team,b[1].team]; if(b[0]&&a[1]) sf2=[b[0].team,a[1].team]; }
+  else if(n>=3){ const w=state.groups.map(g=>calculateGroupStandings(g.id)[0]).filter(Boolean); if(w[0]&&w[1]) sf1=[w[0].team,w[1].team]; if(w[2]&&w[3]) sf2=[w[2].team,w[3].team]; }
+  return { sf1, sf2 };
+}
+
+function renderKnockoutProjection() {
+  const ko=gId('knockoutContainer'), semis=state.matches.filter(m=>m.round==='semi'), finals=state.matches.filter(m=>m.round==='final'), p=getProjectedKnockouts();
+  let html = (!semis.length&&!finals.length)
+    ? `<div class="text-xs bg-amber-50 p-3 rounded-xl space-y-2"><p class="font-bold text-[#0b3b6e]">📊 সম্ভাব্য সেমিফাইনাল:</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="bg-white p-2 rounded-lg border"><span class="text-[10px] text-slate-400">সেমিফাইনাল ১</span><div class="font-bold">${p.sf1[0]?esc(p.sf1[0].name):'?'} vs ${p.sf1[1]?esc(p.sf1[1].name):'?'}</div></div><div class="bg-white p-2 rounded-lg border"><span class="text-[10px] text-slate-400">সেমিফাইনাল ২</span><div class="font-bold">${p.sf2[0]?esc(p.sf2[0].name):'?'} vs ${p.sf2[1]?esc(p.sf2[1].name):'?'}</div></div></div></div>`
+    : [...semis,...finals].map(m=>{ const t1=getTeam(m.team1Id),t2=getTeam(m.team2Id); return `<div class="bg-slate-50 border rounded-xl p-3 flex justify-between items-center"><div><span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">${m.round==='semi'?'সেমিফাইনাল':'🏆 ফাইনাল'}</span><div class="font-bold text-sm mt-1">${esc(t1.name)} vs ${esc(t2.name)}</div>${m.status==='completed'?`<div class="text-xs text-[#157347] font-bold">জয়ী: ${esc(getTeam(m.winnerId).name)} (${formatSets(m)})</div>`:''}</div>${isAdmin&&m.status==='pending'?`<button onclick="startMatch('${m.id}')" class="bg-[#157347] text-white text-xs font-bold px-3 py-1.5 rounded-xl">▶ শুরু</button>`:''}</div>`; }).join('');
+  const df = finals.find(f=>f.status==='completed');
+  if(df){ const c=getTeam(df.winnerId); html+=`<div class="bg-gradient-to-r from-[#0b3b6e] to-[#157347] text-white border-2 border-[#d4a024] rounded-2xl p-4 text-center"><div class="text-3xl">🏆</div><div class="text-xs text-amber-300 font-bold">ব্রাদার্স সমবায় সমিতি চ্যাম্পিয়ন</div><div class="text-xl font-extrabold">${esc(c.name)}</div><div class="text-xs">${esc(c.p1Name)} ও ${esc(c.p2Name)}</div></div>`; }
+  ko.innerHTML = html;
+}
+
+function syncKnockoutsFromStandings() {
+  const semis=state.matches.filter(m=>m.round==='semi'), done=semis.filter(m=>m.status==='completed');
+  if(semis.length>=2&&done.length===2&&!state.matches.some(m=>m.round==='final')){ state.matches.push({id:uid('m'),round:'final',groupId:null,team1Id:done[0].winnerId,team2Id:done[1].winnerId,status:'pending',sets:[],currentSet:[0,0],winnerId:null,walkover:false}); saveState(); showToast('🏆 ফাইনাল ম্যাচ তৈরি হয়েছে!'); return; }
+  if(!semis.length){ const p=getProjectedKnockouts(); let c=0; if(p.sf1[0]&&p.sf1[1]){state.matches.push({id:uid('m'),round:'semi',groupId:null,team1Id:p.sf1[0].id,team2Id:p.sf1[1].id,status:'pending',sets:[],currentSet:[0,0],winnerId:null,walkover:false});c++;} if(p.sf2[0]&&p.sf2[1]){state.matches.push({id:uid('m'),round:'semi',groupId:null,team1Id:p.sf2[0].id,team2Id:p.sf2[1].id,status:'pending',sets:[],currentSet:[0,0],winnerId:null,walkover:false});c++;} saveState(); showToast(c?'✅ সেমিফাইনাল তৈরি হয়েছে!':'পর্যাপ্ত দল নেই'); }
+}
+
+// ================= PRO PHOTO CARDS: TEAMS, PLAYERS & COMMITTEE =================
+function renderTeamsTab() {
+  gId('committeeContainer').innerHTML = state.committee.map(c => `
+    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl p-2.5 gap-2.5">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="${c.photo || defaultAvatar(c.name?.[0]||'ক', '%230b3b6e')}" class="w-14 h-14 rounded-full object-cover object-top border-2 border-[#d4a024] bg-white shadow-sm shrink-0">
+        <div class="min-w-0">
+          <div class="font-bold text-sm text-slate-800 truncate">${esc(c.name)}</div>
+          <div class="text-[11px] text-[#0b3b6e] font-semibold truncate">${esc(c.role)}</div>
+          ${c.phone ? `<div class="text-[10px] text-slate-500">${esc(c.phone)}</div>` : ''}
+        </div>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        ${c.phone ? `<button onclick="openWhatsApp('${esc(c.phone)}', 'আসসালামু আলাইকুম ${esc(c.name)}, ব্রাদার্স সমবায় সমিতি ব্যাডমিন্টন টুর্নামেন্ট বিষয়ে কথা ছিল।')" class="bg-[#25D366] text-white font-bold text-xs px-2.5 py-1.5 rounded-xl">💬</button>` : ''}
+        ${isAdmin ? `<button onclick="openCommitteeModal('${c.id}')" class="bg-slate-200 px-2.5 py-1.5 rounded-xl text-xs">✏️</button>` : ''}
+      </div>
+    </div>
+  `).join('') || `<p class="text-xs text-slate-400">কমিটির কোনো সদস্য নেই</p>`;
+
+  gId('teamsContainer').innerHTML = state.groups.map(g => {
+    const gt = state.teams.filter(t => t.groupId === g.id);
+    return `<div class="space-y-2.5"><h3 class="font-bold text-[#0b3b6e] text-sm px-1 flex justify-between"><span>📁 ${esc(g.name)}</span><span class="text-xs text-slate-400">${gt.length} দল</span></h3><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${gt.map(t => {
+      const done = state.matches.filter(m => m.status==='completed' && (m.team1Id===t.id || m.team2Id===t.id));
+      const wins = done.filter(m => m.winnerId===t.id).length;
+      const winPct = done.length ? Math.round((wins / done.length) * 100) : 0;
+      return `
+      <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 hover:border-[#d4a024] transition">
+        <div class="brand-gradient px-3 py-2 flex items-center justify-between text-white">
+          <span class="font-bold text-xs sm:text-sm truncate cursor-pointer" onclick="openPlayerProfile('${t.id}')">🏸 ${esc(t.name)}</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full">জয়: ${wins}/${done.length}${done.length?` (${winPct}%)`:''}</span>
+            ${isAdmin ? `<button onclick="openTeamModal('${t.id}')" class="text-[11px] bg-[#d4a024] text-slate-900 font-bold px-2 py-0.5 rounded">✏️</button>` : ''}
+          </div>
+        </div>
+        <div class="p-3.5 grid grid-cols-2 gap-3 cursor-pointer" onclick="openPlayerProfile('${t.id}')">
+          <div class="flex flex-col items-center text-center bg-slate-50 rounded-2xl p-2.5 border border-slate-100">
+            <img src="${t.p1Photo}" class="w-20 h-20 sm:w-20 sm:h-20 rounded-full object-cover object-top border-[3px] border-[#0b3b6e] shadow-md mb-1.5 bg-white">
+            <span class="font-bold text-xs sm:text-sm text-slate-800 truncate w-full">${esc(t.p1Name)}</span>
+            <span class="text-[10px] text-slate-400">প্লেয়ার ১</span>
+          </div>
+          <div class="flex flex-col items-center text-center bg-slate-50 rounded-2xl p-2.5 border border-slate-100">
+            <img src="${t.p2Photo}" class="w-20 h-20 sm:w-20 sm:h-20 rounded-full object-cover object-top border-[3px] border-[#157347] shadow-md mb-1.5 bg-white">
+            <span class="font-bold text-xs sm:text-sm text-slate-800 truncate w-full">${esc(t.p2Name)}</span>
+            <span class="text-[10px] text-slate-400">প্লেয়ার ২</span>
+          </div>
+        </div>
+      </div>`;
+    }).join('') || `<div class="bg-white rounded-xl p-3 text-xs text-slate-400">কোনো দল নেই</div>`}</div></div>`;
+  }).join('');
+}
+
+function openPlayerProfile(tid) {
+  const t = getTeam(tid); if (!t.id) return;
+  const done = state.matches.filter(m => m.status==='completed' && (m.team1Id===tid || m.team2Id===tid));
+  const wins = done.filter(m => m.winnerId===tid).length, losses = done.length - wins;
+  const winPct = done.length ? Math.round((wins / done.length) * 100) : 0;
+  const history = done.slice().reverse().map(m => {
+    const opp = getTeam(m.team1Id===tid ? m.team2Id : m.team1Id);
+    const won = m.winnerId === tid;
+    return `<div class="flex justify-between items-center py-1.5 text-xs border-b border-slate-100"><span>vs <strong>${esc(opp.name)}</strong> (${formatSets(m)})</span><span class="font-bold ${won?'text-[#157347]':'text-rose-600'}">${won?'জয়ী':'পরাজিত'}</span></div>`;
+  }).join('') || '<p class="text-xs text-slate-400 py-2">এখনো কোনো ম্যাচ খেলা হয়নি</p>';
+
+  openModal(`
+    <div class="brand-gradient -m-5 mb-4 p-4 rounded-t-2xl text-white text-center relative">
+      <img src="${state.settings.logoData||DEFAULT_CLUB_LOGO}" onerror="this.src=DEFAULT_CLUB_LOGO" class="w-11 h-11 rounded-full mx-auto mb-1 bg-white border border-[#d4a024]">
+      <div class="text-[10px] text-amber-300 font-bold uppercase">${esc(getGroupName(t.groupId))} • ব্রাদার্স সমবায় সমিতি</div>
+      <h3 class="text-xl font-extrabold">${esc(t.name)}</h3>
+    </div>
+    <div class="grid grid-cols-2 gap-3 my-3">
+      <div class="bg-slate-50 p-3 rounded-2xl text-center border">
+        <img src="${t.p1Photo}" class="w-24 h-24 rounded-full object-cover object-top mx-auto border-[3px] border-[#0b3b6e] shadow-md mb-1.5 bg-white">
+        <div class="font-bold text-sm">${esc(t.p1Name)}</div>
+        ${t.p1Phone?`<button onclick="openWhatsApp('${esc(t.p1Phone)}','হ্যালো ${esc(t.p1Name)}, ব্রাদার্স সমবায় সমিতি টুর্নামেন্ট আপডেট!')" class="mt-1 bg-[#25D366] text-white text-[10px] font-bold px-2.5 py-1 rounded-full">💬 WhatsApp</button>`:''}
+      </div>
+      <div class="bg-slate-50 p-3 rounded-2xl text-center border">
+        <img src="${t.p2Photo}" class="w-24 h-24 rounded-full object-cover object-top mx-auto border-[3px] border-[#157347] shadow-md mb-1.5 bg-white">
+        <div class="font-bold text-sm">${esc(t.p2Name)}</div>
+        ${t.p2Phone?`<button onclick="openWhatsApp('${esc(t.p2Phone)}','হ্যালো ${esc(t.p2Name)}, ব্রাদার্স সমবায় সমিতি টুর্নামেন্ট আপডেট!')" class="mt-1 bg-[#25D366] text-white text-[10px] font-bold px-2.5 py-1 rounded-full">💬 WhatsApp</button>`:''}
+      </div>
+    </div>
+    <div class="grid grid-cols-4 gap-1.5 text-center bg-blue-50 p-2.5 rounded-xl mb-3 text-[11px]">
+      <div><div class="text-slate-500">ম্যাচ</div><div class="font-extrabold text-sm text-[#0b3b6e]">${done.length}</div></div>
+      <div><div class="text-slate-500">জয়</div><div class="font-extrabold text-sm text-[#157347]">${wins}</div></div>
+      <div><div class="text-slate-500">হার</div><div class="font-extrabold text-sm text-rose-600">${losses}</div></div>
+      <div><div class="text-slate-500">জয় %</div><div class="font-extrabold text-sm text-amber-600">${winPct}%</div></div>
+    </div>
+    <div class="max-h-32 overflow-y-auto mb-3"><p class="text-xs font-bold text-slate-600 mb-1">খেলার রেকর্ড:</p>${history}</div>
+    <button onclick="closeModal()" class="w-full py-2 bg-slate-200 rounded-xl text-xs font-bold">বন্ধ করুন</button>
+  `);
+}
+
+let tempCmPhoto = '';
+function openCommitteeModal(cid = null) {
+  const c = cid ? state.committee.find(x=>x.id===cid) : { name:'', role:'', phone:'', photo:'' };
+  tempCmPhoto = c.photo || defaultAvatar('স', '%230b3b6e');
+  openModal(`<h3 class="font-bold text-lg text-[#0b3b6e] mb-2">${cid?'✏️ সদস্য ও পদ কারেকশন':'➕ কমিটির সদস্য যোগ'}</h3><div class="space-y-2.5 text-sm">
+    <div class="flex items-center gap-3 bg-slate-50 p-2.5 rounded-xl">
+      <img id="prevCm" src="${tempCmPhoto}" class="w-16 h-16 rounded-full object-cover object-top border-2 border-[#d4a024]">
+      <div class="flex-1 space-y-1">
+        <input type="file" accept="image/*" onchange="compressImage(this.files[0],320,r=>{tempCmPhoto=r;gId('prevCm').src=r;})" class="text-[10px] w-full">
+        <button type="button" onclick="tempCmPhoto=defaultAvatar(gId('cmName').value?.[0]||'স','%230b3b6e');gId('prevCm').src=tempCmPhoto;" class="text-[10px] text-rose-600 font-bold">❌ ছবি সরান</button>
+      </div>
+    </div>
+    <input id="cmName" value="${esc(c.name)}" placeholder="নাম (যেমন: রাসেল ভাই)" class="w-full border rounded-xl px-3 py-2">
+    <input id="cmRole" value="${esc(c.role)}" placeholder="পদবি (যেমন: সভাপতি / সম্পাদক / রেফারি)" class="w-full border rounded-xl px-3 py-2">
+    <input id="cmPhone" type="tel" value="${esc(c.phone)}" placeholder="WhatsApp নম্বর (017...)" class="w-full border rounded-xl px-3 py-2">
+    <div class="flex gap-2 pt-1">${cid?`<button onclick="deleteCommittee('${cid}')" class="px-3 py-2 bg-rose-100 text-rose-700 rounded-xl text-xs font-bold">ডিলিট</button>`:''}<button onclick="closeModal()" class="flex-1 py-2 bg-slate-100 rounded-xl">বাতিল</button><button onclick="saveCommittee('${cid||''}')" class="flex-1 py-2 bg-[#0b3b6e] text-white rounded-xl font-bold">সেভ</button></div>
+  </div>`);
+}
+function saveCommittee(cid) {
+  const name=gId('cmName').value.trim(), role=gId('cmRole').value.trim()||'সদস্য', phone=gId('cmPhone').value.trim();
+  if(!name) return showToast('নাম লিখুন');
+  const d = { name, role, phone, photo: tempCmPhoto };
+  if(cid) Object.assign(state.committee.find(x=>x.id===cid), d); else state.committee.push({id:uid('c'), ...d});
+  closeModal(); saveState(); showToast('✅ কমিটি আপডেট হয়েছে');
+}
+function deleteCommittee(cid) { if(!confirmDelete('নির্বাচিত পরিচালনা কমিটির সদস্যের তথ্য মুছে যাবে।')) return; state.committee=state.committee.filter(x=>x.id!==cid); closeModal(); saveState(); showToast('সদস্য সরানো হয়েছে'); }
+
+function openGroupModal() {
+  openModal(`<h3 class="font-bold text-lg text-[#0b3b6e] mb-1">📁 গ্রুপ ব্যবস্থাপনা</h3><p class="text-xs text-slate-500 mb-3">প্রয়োজন অনুযায়ী নতুন গ্রুপ যোগ করুন, নাম পরিবর্তন করুন অথবা গ্রুপ সরান।</p><div class="space-y-2 mb-3">${state.groups.map(g=>`<div class="flex justify-between bg-slate-50 p-2 rounded-xl"><span class="font-bold text-sm">${esc(g.name)}</span><button onclick="deleteGroup('${g.id}')" class="text-rose-600 text-xs font-bold">মুছুন</button></div>`).join('')}</div><div class="flex gap-2"><input id="newGroupName" placeholder="নতুন গ্রুপের নাম" class="flex-1 border rounded-xl px-3 py-2 text-sm"><button onclick="addGroup()" class="bg-[#157347] text-white px-4 py-2 rounded-xl font-bold text-sm">যোগ</button></div><button onclick="closeModal()" class="w-full mt-3 py-2 bg-slate-100 rounded-xl text-sm">বন্ধ</button>`);
+}
+function addGroup() { const n=gId('newGroupName').value.trim(); if(n){ state.groups.push({id:uid('g'),name:n}); saveState(); openGroupModal(); } }
+function deleteGroup(gid) { if(state.groups.length<=1) return showToast('কমপক্ষে ১টি গ্রুপ লাগবে'); if(!confirmDelete('নির্বাচিত গ্রুপটি মুছে যাবে এবং দলগুলো প্রথম গ্রুপে চলে যাবে।')) return; state.groups=state.groups.filter(g=>g.id!==gid); state.teams.forEach(t=>{if(t.groupId===gid)t.groupId=state.groups[0].id;}); saveState(); openGroupModal(); }
+
+let tempP1='', tempP2='';
+function openTeamModal(tid = null) {
+  const t = tid ? getTeam(tid) : { name:'', groupId:state.groups[0]?.id||'', p1Name:'', p1Phone:'', p1Photo:'', p2Name:'', p2Phone:'', p2Photo:'' };
+  tempP1 = t.p1Photo || defaultAvatar('১', '%230b3b6e'); tempP2 = t.p2Photo || defaultAvatar('২', '%23157347');
+  openModal(`<h3 class="font-bold text-lg text-[#0b3b6e] mb-2">${tid?'✏️ দল ও ছবি এডিট':'➕ নতুন দল ও ছবি যোগ'}</h3><div class="space-y-2.5 text-sm">
+    <input id="tmName" value="${esc(t.name)}" placeholder="দলের নাম" class="w-full border rounded-xl px-3 py-2">
+    <select id="tmGroup" class="w-full border rounded-xl px-3 py-2">${state.groups.map(g=>`<option value="${g.id}" ${t.groupId===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}</select>
+    <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl">
+      <div><label class="text-[10px] font-bold">প্লেয়ার ১ ও ছবি</label><input id="tmP1" value="${esc(t.p1Name)}" placeholder="নাম" class="w-full border rounded-lg px-2 py-1 text-xs bg-white mt-0.5"><input id="tmP1Ph" value="${esc(t.p1Phone||'')}" placeholder="017..." class="w-full border rounded-lg px-2 py-1 text-xs bg-white mt-1"><input type="file" accept="image/*" onchange="compressImage(this.files[0],320,r=>{tempP1=r;gId('prevP1').src=r;})" class="text-[10px] w-full mt-1"><div class="flex items-center justify-between mt-1.5"><img id="prevP1" src="${tempP1}" class="w-12 h-12 rounded-full object-cover object-top border-2 border-[#0b3b6e]"><button type="button" onclick="tempP1=defaultAvatar(gId('tmP1').value?.[0]||'১','%230b3b6e');gId('prevP1').src=tempP1;" class="text-[10px] text-rose-600 font-bold">❌ সরান</button></div></div>
+      <div><label class="text-[10px] font-bold">প্লেয়ার ২ ও ছবি</label><input id="tmP2" value="${esc(t.p2Name)}" placeholder="নাম" class="w-full border rounded-lg px-2 py-1 text-xs bg-white mt-0.5"><input id="tmP2Ph" value="${esc(t.p2Phone||'')}" placeholder="017..." class="w-full border rounded-lg px-2 py-1 text-xs bg-white mt-1"><input type="file" accept="image/*" onchange="compressImage(this.files[0],320,r=>{tempP2=r;gId('prevP2').src=r;})" class="text-[10px] w-full mt-1"><div class="flex items-center justify-between mt-1.5"><img id="prevP2" src="${tempP2}" class="w-12 h-12 rounded-full object-cover object-top border-2 border-[#157347]"><button type="button" onclick="tempP2=defaultAvatar(gId('tmP2').value?.[0]||'২','%23157347');gId('prevP2').src=tempP2;" class="text-[10px] text-rose-600 font-bold">❌ সরান</button></div></div>
+    </div>
+    <div class="flex gap-2 pt-1">${tid?`<button onclick="deleteTeam('${tid}')" class="px-3 py-2 bg-rose-100 text-rose-700 rounded-xl text-xs font-bold">দল মুছুন</button>`:''}<button onclick="closeModal()" class="flex-1 py-2 bg-slate-100 rounded-xl">বাতিল</button><button onclick="saveTeam('${tid||''}')" class="flex-1 py-2 bg-[#157347] text-white rounded-xl font-bold">সেভ</button></div>
+  </div>`);
+}
+function saveTeam(tid) {
+  const name=gId('tmName').value.trim(); if(!name) return showToast('দলের নাম লিখুন');
+  const d = { name, groupId:gId('tmGroup').value, p1Name:gId('tmP1').value.trim()||'প্লেয়ার ১', p1Phone:gId('tmP1Ph').value.trim(), p1Photo:tempP1, p2Name:gId('tmP2').value.trim()||'প্লেয়ার ২', p2Phone:gId('tmP2Ph').value.trim(), p2Photo:tempP2 };
+  if(tid) Object.assign(state.teams.find(x=>x.id===tid), d); else state.teams.push({id:uid('t'), ...d});
+  closeModal(); saveState(); showToast('✅ দল ও ছবি সেভ হয়েছে');
+}
+function deleteTeam(tid) { if(!confirmDelete('নির্বাচিত দল এবং ওই দলের সঙ্গে থাকা ম্যাচগুলো মুছে যাবে।')) return; state.teams=state.teams.filter(t=>t.id!==tid); state.matches=state.matches.filter(m=>m.team1Id!==tid&&m.team2Id!==tid); closeModal(); saveState(); showToast('দলটি সরানো হয়েছে'); }
+function autoShuffleTeams() { [...state.teams].sort(()=>Math.random()-0.5).forEach((t,i)=>t.groupId=state.groups[i%state.groups.length].id); saveState(); showToast('🎲 লটারি সম্পন্ন!'); }
+
+// ================= PRIVATE ADMIN ACCOUNTS =================
+function renderAccountsTab() {
+  let inc=0, exp=0; state.transactions.forEach(tr => tr.type==='income' ? inc += +tr.amount||0 : exp += +tr.amount||0);
+  gId('accTotalIncome').textContent=`৳${inc}`; gId('accTotalExpense').textContent=`৳${exp}`; gId('accBalance').textContent=`৳${inc-exp}`;
+  gId('accTransactionsList').innerHTML = state.transactions.slice().reverse().map(tr=>`<div class="py-2 flex justify-between items-center"><div><div class="font-semibold">${esc(tr.title)}</div><div class="text-[10px] text-slate-400">${esc(tr.date)}</div></div><div class="flex items-center gap-2"><span class="font-bold ${tr.type==='income'?'text-[#157347]':'text-rose-600'}">${tr.type==='income'?'+':'-'} ৳${tr.amount}</span><button onclick="deleteTransaction('${tr.id}')" class="text-rose-500">🗑️</button></div></div>`).join('') || '<p class="text-slate-400 py-2">কোনো হিসাব নেই</p>';
+}
+function openTransactionModal() { openModal(`<h3 class="font-bold text-lg text-[#0b3b6e] mb-3">💰 আয় বা খরচ যোগ</h3><div class="space-y-3 text-sm"><select id="trType" class="w-full border rounded-xl p-2"><option value="expense">খরচ</option><option value="income">জমা / অনুদান</option></select><input id="trTitle" placeholder="বিবরণ" class="w-full border rounded-xl px-3 py-2"><input id="trAmount" type="number" placeholder="টাকা" class="w-full border rounded-xl px-3 py-2"><div class="flex gap-2"><button onclick="closeModal()" class="flex-1 py-2 bg-slate-100 rounded-xl">বাতিল</button><button onclick="saveTransaction()" class="flex-1 py-2 bg-[#157347] text-white rounded-xl font-bold">সেভ</button></div></div>`); }
+function saveTransaction() { const t=gId('trTitle').value.trim(), a=+gId('trAmount').value; if(!t||!a) return showToast('সঠিক তথ্য দিন'); state.transactions.push({id:uid('tr'),type:gId('trType').value,title:t,amount:a,date:new Date().toLocaleDateString('bn-BD')}); closeModal(); saveState(); }
+function deleteTransaction(id) { if(!confirmDelete('নির্বাচিত আয়/ব্যয়ের হিসাব মুছে যাবে।')) return; state.transactions=state.transactions.filter(t=>t.id!==id); saveState(); showToast('হিসাব মুছে ফেলা হয়েছে'); }
+
+// ================= PDF REPORTS & DATA BACKUP =================
+function openPdfExportModal() {
+  const financeOption = isAdmin ? `<option value="finance">আয়-ব্যয়ের হিসাব (শুধু অ্যাডমিন)</option>` : '';
+  openModal(`<div class="flex items-start justify-between gap-3 mb-3"><div><h3 class="font-bold text-lg text-[#0b3b6e]">📄 রিপোর্ট ও রেকর্ড ডাউনলোড</h3><p class="text-xs text-slate-500 mt-1">প্রয়োজনীয় রিপোর্ট নির্বাচন করে PDF হিসেবে সেভ করুন</p></div><span class="text-2xl">🏸</span></div>
+    <div class="space-y-2.5">
+      <label class="text-xs font-bold text-slate-600">রিপোর্টের ধরন</label>
+      <select id="pdfReportType" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white">
+        <option value="summary">সম্পূর্ণ টুর্নামেন্ট রিপোর্ট</option>
+        <option value="matches">ম্যাচ ও ফলাফল</option>
+        <option value="standings">গ্রুপভিত্তিক পয়েন্ট টেবিল</option>
+        <option value="teams">দল ও খেলোয়াড়দের তালিকা</option>${financeOption}
+      </select>
+      <button onclick="exportTournamentPDF(gId('pdfReportType').value)" class="w-full bg-[#0b3b6e] text-white rounded-xl py-3 text-sm font-bold shadow">⬇️ PDF তৈরি / প্রিন্ট করুন</button>
+      <div class="border-t pt-3 mt-2"><p class="text-xs font-bold text-slate-700 mb-1">ডেটা ব্যাকআপ</p><p class="text-[11px] text-slate-500 mb-2">সব দল, ম্যাচ, সেটিংস ও হিসাব JSON ফাইলে ডাউনলোড হবে। পরে Restore করার কাজে লাগবে।</p>
+      <button onclick="downloadTournamentBackup()" class="w-full bg-emerald-700 text-white rounded-xl py-2.5 text-xs font-bold">💾 সম্পূর্ণ ডেটা ব্যাকআপ ডাউনলোড</button>
+      <label class="block text-[11px] font-semibold text-slate-600 mt-2">ব্যাকআপ ফাইল থেকে Restore করুন</label>
+      <input id="restoreBackupFile" type="file" accept=".json,application/json" class="w-full text-[11px] border rounded-lg p-2 bg-white" onchange="restoreTournamentBackup(this.files[0])"></div>
+      <button onclick="closeModal()" class="w-full bg-slate-100 text-slate-700 rounded-xl py-2.5 text-xs font-bold">বন্ধ করুন</button>
+    </div>`);
+}
+function reportDate() { return new Date().toLocaleString('bn-BD',{dateStyle:'long',timeStyle:'short'}); }
+function reportSafe(v) { return esc(v == null ? '' : String(v)); }
+function exportTournamentPDF(type='summary') {
+  if (type === 'finance' && !isAdmin) return showToast('এই রিপোর্ট শুধু অ্যাডমিনের জন্য');
+  const title = reportSafe(state.settings.title || 'ব্যাডমিন্টন টুর্নামেন্ট');
+  const venue = reportSafe(state.settings.venue || '');
+  const logo = state.settings.logoData || DEFAULT_CLUB_LOGO;
+  const completed = state.matches.filter(m=>m.status==='completed');
+  const pending = state.matches.filter(m=>m.status==='pending');
+  const live = state.matches.filter(m=>m.status==='live');
+  const money = n => '৳' + (Number(n)||0).toLocaleString('bn-BD');
+  const teamName = id => getTeam(id).name;
+  const table = (headers, rows) => `<table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.join(''):`<tr><td colspan="${headers.length}" class="empty">কোনো রেকর্ড পাওয়া যায়নি</td></tr>`}</tbody></table>`;
+  let body = '', reportTitle = 'টুর্নামেন্ট রিপোর্ট';
+  if (type==='matches' || type==='summary') {
+    reportTitle = type==='matches' ? 'ম্যাচ ও ফলাফল রিপোর্ট' : 'সম্পূর্ণ টুর্নামেন্ট রিপোর্ট';
+    const rows = state.matches.map((m,i)=>`<tr><td>${i+1}</td><td>${reportSafe(m.round==='group'?getGroupName(m.groupId):(m.round==='semi'?'সেমিফাইনাল':'ফাইনাল'))}</td><td>${reportSafe(teamName(m.team1Id))}</td><td>${reportSafe(teamName(m.team2Id))}</td><td>${reportSafe(formatSets(m))}</td><td>${m.status==='completed'?reportSafe(teamName(m.winnerId)):m.status==='live'?'লাইভ':'অপেক্ষমাণ'}</td></tr>`);
+    body += `<h2>ম্যাচের রেকর্ড</h2>${table(['#','পর্ব / গ্রুপ','দল ১','দল ২','স্কোর','ফলাফল / অবস্থা'],rows)}`;
+    if(type==='summary') body = `<div class="stats"><div><b>${state.teams.length}</b><span>মোট দল</span></div><div><b>${state.matches.length}</b><span>মোট ম্যাচ</span></div><div><b>${completed.length}</b><span>সম্পন্ন</span></div><div><b>${live.length}</b><span>লাইভ</span></div><div><b>${pending.length}</b><span>অপেক্ষমাণ</span></div></div>` + body;
+  }
+  if (type==='standings' || type==='summary') {
+    reportTitle = type==='standings' ? 'পয়েন্ট টেবিল রিপোর্ট' : reportTitle;
+    body += `<h2>গ্রুপভিত্তিক পয়েন্ট টেবিল</h2>` + state.groups.map(g=>{
+      const rows=calculateGroupStandings(g.id).map((r,i)=>`<tr><td>${i+1}</td><td>${reportSafe(r.team.name)}</td><td>${r.mp}</td><td>${r.w}</td><td>${r.l}</td><td>${r.sw-r.sl}</td><td>${r.pf-r.pa}</td><td><b>${r.pts}</b></td></tr>`);
+      return `<h3>${reportSafe(g.name)}</h3>${table(['অবস্থান','দল','ম্যাচ','জয়','হার','SD','PD','পয়েন্ট'],rows)}`;
+    }).join('');
+  }
+  if (type==='teams' || type==='summary') {
+    reportTitle = type==='teams' ? 'দল ও খেলোয়াড় তালিকা' : reportTitle;
+    const rows=state.teams.map((t,i)=>`<tr><td>${i+1}</td><td>${reportSafe(t.name)}</td><td>${reportSafe(getGroupName(t.groupId))}</td><td>${reportSafe(t.p1Name)}</td><td>${reportSafe(t.p2Name)}</td></tr>`);
+    body += `<h2>দল ও খেলোয়াড়দের তালিকা</h2>${table(['#','দলের নাম','গ্রুপ','খেলোয়াড় ১','খেলোয়াড় ২'],rows)}`;
+    if(type==='summary') body += `<h2>পরিচালনা কমিটি</h2>${table(['নাম','পদবি','মোবাইল'],state.committee.map(c=>`<tr><td>${reportSafe(c.name)}</td><td>${reportSafe(c.role)}</td><td>${reportSafe(c.phone||'—')}</td></tr>`))}`;
+  }
+  if (type==='finance') {
+    reportTitle='আয়-ব্যয়ের হিসাব';
+    const income=state.transactions.filter(t=>t.type==='income').reduce((a,t)=>a+(+t.amount||0),0);
+    const expense=state.transactions.filter(t=>t.type!=='income').reduce((a,t)=>a+(+t.amount||0),0);
+    body=`<div class="stats"><div><b>${money(income)}</b><span>মোট জমা</span></div><div><b>${money(expense)}</b><span>মোট খরচ</span></div><div><b>${money(income-expense)}</b><span>বর্তমান ব্যালেন্স</span></div></div><h2>লেনদেনের বিস্তারিত</h2>`+table(['#','তারিখ','বিবরণ','ধরন','টাকা'],state.transactions.map((t,i)=>`<tr><td>${i+1}</td><td>${reportSafe(t.date)}</td><td>${reportSafe(t.title)}</td><td>${t.type==='income'?'জমা / অনুদান':'খরচ'}</td><td>${money(t.amount)}</td></tr>`));
+  }
+  const win=window.open('','_blank');
+  if(!win) return showToast('পপ-আপ বন্ধ আছে। ব্রাউজারে Pop-ups অনুমতি দিন।');
+  win.document.open();
+  win.document.write(`<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${reportTitle} - ${title}</title><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+    *{box-sizing:border-box}body{font-family:'Hind Siliguri',sans-serif;color:#172033;margin:0;padding:28px;background:#fff;font-size:12px}.head{display:flex;align-items:center;gap:14px;border-bottom:3px solid #0b3b6e;padding-bottom:14px}.head img{width:66px;height:66px;object-fit:contain;border-radius:50%;border:2px solid #d4a024}.head h1{font-size:20px;margin:0;color:#0b3b6e}.head p{margin:3px 0;color:#536174}.report-title{font-size:17px;color:#157347;margin:18px 0 4px}.meta{font-size:10px;color:#64748b;margin-bottom:16px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin:14px 0}.stats div{border:1px solid #dbe3ed;border-radius:8px;padding:10px;text-align:center;background:#f8fafc}.stats b{display:block;font-size:16px;color:#0b3b6e}.stats span{font-size:10px;color:#64748b}h2{font-size:14px;color:#0b3b6e;margin:20px 0 8px;border-left:3px solid #d4a024;padding-left:8px}h3{font-size:12px;color:#157347;margin:12px 0 5px}table{width:100%;border-collapse:collapse;margin:6px 0 14px;page-break-inside:auto}thead{display:table-header-group}tr{page-break-inside:avoid}th,td{border:1px solid #d8e0e9;padding:6px 7px;text-align:left;vertical-align:top}th{background:#0b3b6e;color:#fff;font-weight:600}tbody tr:nth-child(even){background:#f5f8fb}.empty{text-align:center;color:#64748b;padding:18px}.foot{border-top:1px solid #dbe3ed;margin-top:26px;padding-top:9px;display:flex;justify-content:space-between;color:#64748b;font-size:10px}.print-note{font-size:10px;color:#64748b;margin-top:6px}@page{size:A4;margin:14mm}@media print{body{padding:0}.no-print{display:none!important}}
+    </style></head><body><div class="head"><img src="${logo}" alt="লোগো"><div><h1>ব্রাদার্স সমবায় সমিতি</h1><p>${title}</p><p>📍 ${venue}</p></div></div><div class="report-title">${reportTitle}</div><div class="meta">রিপোর্ট তৈরির তারিখ: ${reportDate()}</div>${body}<div class="foot"><span>ব্রাদার্স সমবায় সমিতি • অফিসিয়াল রেকর্ড</span><span>পৃষ্ঠা প্রিন্ট / PDF</span></div><p class="print-note no-print">PDF হিসেবে সংরক্ষণ করতে Print বাটনে ক্লিক করে Destination থেকে “Save as PDF” নির্বাচন করুন।</p><div class="no-print" style="margin-top:18px;display:flex;gap:8px"><button onclick="window.print()" style="background:#0b3b6e;color:#fff;border:0;border-radius:7px;padding:10px 18px;font:600 13px 'Hind Siliguri'">⬇️ PDF সেভ / প্রিন্ট</button><button onclick="window.close()" style="background:#e2e8f0;border:0;border-radius:7px;padding:10px 18px;font:600 13px 'Hind Siliguri'">বন্ধ করুন</button></div></body></html>`);
+  win.document.close();
+  closeModal();
+  setTimeout(()=>{try{win.focus();}catch(e){}},350);
+}
+function restoreTournamentBackup(file) {
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try {
+      const data=JSON.parse(reader.result);
+      if(!data || !data.settings || !Array.isArray(data.teams) || !Array.isArray(data.groups) || !Array.isArray(data.matches) || !Array.isArray(data.transactions)) throw new Error('invalid backup');
+      if(!confirm('বর্তমান ডেটার পরিবর্তে ব্যাকআপের ডেটা Restore হবে। আগে বর্তমান ডেটার ব্যাকআপ নিয়েছেন তো? চালিয়ে যাবেন?')) return;
+      state={...data}; delete state.backupCreatedAt; delete state.backupFormat;
+      saveState(); closeModal(); showToast('✅ ব্যাকআপ Restore সম্পন্ন হয়েছে');
+    } catch(e) { showToast('❌ ব্যাকআপ ফাইলটি সঠিক নয়'); }
+  };
+  reader.onerror=()=>showToast('❌ ফাইল পড়া যায়নি');
+  reader.readAsText(file);
+}
+function downloadTournamentBackup() {
+  const payload={...state,backupCreatedAt:new Date().toISOString(),backupFormat:'brothers-samity-json-v1'};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=`Brothers-Samity-Backup-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  showToast('✅ ডেটা ব্যাকআপ ডাউনলোড হয়েছে');
+}
+
+// ================= SETTINGS =================
+function openSettingsModal() {
+  const s = state.settings;
+  openModal(`<h3 class="font-bold text-lg text-[#0b3b6e] mb-2">⚙️ টুর্নামেন্ট ও লোগো সেটিংস</h3><div class="space-y-2 text-sm">
+    <input id="setTitle" value="${esc(s.title)}" placeholder="টুর্নামেন্ট নাম" class="w-full border rounded-xl px-3 py-1.5">
+    <input id="setVenue" value="${esc(s.venue)}" placeholder="ঠিকানা / কার্যালয়ের ঠিকানা" class="w-full border rounded-xl px-3 py-1.5">
+    <input id="setTagline" value="${esc(s.tagline || 'ঐক্য, সহযোগিতা ও সমৃদ্ধির অঙ্গীকার')}" placeholder="সমিতির মূল বাণী / স্লোগান" class="w-full border rounded-xl px-3 py-1.5">
+    <div class="bg-blue-50 border border-blue-200 p-2.5 rounded-xl space-y-1">
+      <div class="text-xs font-bold text-[#0b3b6e]">সমিতির আসল লোগো ছবি আপলোড করুন:</div>
+      <div class="flex items-center justify-between gap-2">
+        <input type="file" accept="image/*" onchange="compressImage(this.files[0],260,r=>{state.settings.logoData=r;saveState();showToast('✅ আসল লোগো সেভ হয়েছে!');})" class="text-[11px] flex-1">
+        <button onclick="state.settings.logoData='';saveState();showToast('লোগো রিসেট হয়েছে');" class="text-[10px] text-rose-600 font-bold">সরান</button>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-2"><div><label class="text-[10px] font-bold">উইনিং পয়েন্ট</label><input id="setTarget" type="number" value="${s.targetPoints}" class="w-full border rounded-xl px-2 py-1.5"></div><div><label class="text-[10px] font-bold">সেট</label><select id="setBestOf" class="w-full border rounded-xl px-2 py-1.5"><option value="1" ${s.bestOf==1?'selected':''}>১ সেট</option><option value="3" ${s.bestOf==3?'selected':''}>৩ সেট</option></select></div></div>
+    <div class="grid grid-cols-2 gap-2"><div><label class="text-[10px] font-bold">ডিউস</label><select id="setDeuce" class="w-full border rounded-xl px-2 py-1.5"><option value="true" ${s.deuce?'selected':''}>চালু</option><option value="false" ${!s.deuce?'selected':''}>বন্ধ</option></select></div><div><label class="text-[10px] font-bold">সর্বোচ্চ ডিউস</label><input id="setMax" type="number" value="${s.maxPoints}" class="w-full border rounded-xl px-2 py-1.5"></div></div>
+    <input id="setYoutube" value="${esc(s.youtubeUrl)}" placeholder="YouTube Live লিংক (ঐচ্ছিক)" class="w-full border rounded-xl px-3 py-1.5">
+    <input id="setPin" value="${esc(s.pin)}" placeholder="অ্যাডমিন পিন" class="w-full border rounded-xl px-3 py-1.5">
+    <div class="flex gap-2 pt-2"><button onclick="clearDemoData()" class="px-3 py-2 bg-rose-100 text-rose-700 rounded-xl font-bold text-xs">🧹 ডেমো ডেটা পরিষ্কার</button><button onclick="closeModal()" class="flex-1 py-2 bg-slate-100 rounded-xl">বাতিল</button><button onclick="saveSettings()" class="flex-1 py-2 bg-[#0b3b6e] text-white rounded-xl font-bold">সেভ</button></div>
+  </div>`);
+}
+function saveSettings() { Object.assign(state.settings, { title:gId('setTitle').value.trim()||'ব্রাদার্স সমবায় সমিতি', venue:gId('setVenue').value.trim(), tagline:gId('setTagline').value.trim()||'ঐক্য, সহযোগিতা ও সমৃদ্ধির অঙ্গীকার', targetPoints:+gId('setTarget').value||15, bestOf:+gId('setBestOf').value||1, deuce:gId('setDeuce').value==='true', maxPoints:+gId('setMax').value||21, youtubeUrl:gId('setYoutube').value.trim(), pin:gId('setPin').value.trim()||'1234' }); closeModal(); saveState(); showToast('⚙️ সেটিংস সেভ হয়েছে'); }
+function clearDemoData() { if(!confirmDelete('ডেমো দল, ম্যাচ, গ্রুপ ও আয়-ব্যয়ের তথ্য পরিষ্কার হবে। ক্লাবের লোগো, নাম/ভেন্যু, কমিটি ও সেটিংস থাকবে।')) return; state.groups=[{id:'g1',name:'গ্রুপ এ'},{id:'g2',name:'গ্রুপ বি'}]; state.teams=[]; state.matches=[]; state.transactions=[]; closeModal(); saveState(); showToast('🧹 সব ডেমো ডেটা পরিষ্কার করা হয়েছে!'); }
+
+// ================= v5: অপারেটর-সহজ আপগ্রেড =================
+function started(m){ return m.sets.length>0 || (m.currentSet[0]+m.currentSet[1])>0; }
+function publicState(){
+  const s={...state, transactions:[], matches:state.matches.map(({hist,...r})=>r), settings:{...state.settings, pin:''}};
+  if(s.settings.logoData===DEFAULT_CLUB_LOGO) s.settings.logoData='';
+  return s;
+}
+// দ্রুত সিঙ্ক: আগে শুধু সময় দেখে, বদলালে তবেই পুরো ডেটা নামায়
+initFirebaseLiveSync = function(){
+  const url=(FIREBASE_DB_URL||'').replace(/\/+$/,''); if(!url) return;
+  const sync=()=>{
+    if(document.hidden || Date.now()-lastLocalSave<2500) return;
+    fetch(`${url}/tournament/updatedAt.json`).then(r=>r.json()).then(ts=>{
+      if(!ts || ts<=(state.updatedAt||0)) return;
+      return fetch(`${url}/tournament.json`).then(r=>r.json()).then(data=>{
+        if(data && data.settings){
+          const keepT=state.transactions||[], pin=state.settings.pin||'1234', logo=state.settings.logoData;
+          state=data; state.transactions=keepT; state.settings.pin=pin; if(!state.settings.logoData) state.settings.logoData=logo;
+          localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); renderAll();
+        }
+      });
+    }).catch(()=>{});
+  };
+  sync(); setInterval(sync,3000);
+};
+// স্কোর Undo
+const _us = updateScore;
+updateScore = function(id,i,d){
+  const m=state.matches.find(x=>x.id===id);
+  if(m && m.status==='live'){ (m.hist=m.hist||[]).push(JSON.stringify({s:m.sets,c:m.currentSet,st:m.status,w:m.winnerId})); if(m.hist.length>30) m.hist.shift(); state.lastScored=id; }
+  _us(id,i,d);
+};
+function opPoint(id,i){ updateScore(id,i,1); if(navigator.vibrate) navigator.vibrate(30); }
+function undoLast(){
+  const m=state.matches.find(x=>x.id===state.lastScored);
+  if(!m||!m.hist||!m.hist.length) return showToast('ফেরানোর মতো কিছু নেই');
+  const h=JSON.parse(m.hist.pop());
+  state.matches.forEach(x=>{ if(x.status==='live'&&x.id!==m.id) x.status='pending'; });
+  m.sets=h.s; m.currentSet=h.c; m.status=h.st; m.winnerId=h.w;
+  saveState(); showToast('↩️ শেষ পয়েন্ট ফেরানো হয়েছে');
+}
+function shareResult(id){
+  const m=state.matches.find(x=>x.id===id); if(!m) return;
+  const t1=getTeam(m.team1Id), t2=getTeam(m.team2Id);
+  const txt=`🏸 *${state.settings.title}*\n✅ ম্যাচ শেষ\n${t1.name} বনাম ${t2.name}\nস্কোর: ${m.sets.map(s=>s[0]+'-'+s[1]).join(' | ')}\n🏆 জয়ী: *${getTeam(m.winnerId).name}*${durMs(m)>=60000&&!m.walkover?'\n⏱ খেলার সময়: '+fmtDur(durMs(m)):''}\n📍 ${state.settings.venue}`;
+  if(navigator.share) navigator.share({text:txt}).catch(()=>{}); else openWhatsApp('',txt);
+}
+const _rl = renderLiveTab;
+renderLiveTab = function(){
+  _rl();
+  const box=gId('liveMatchContainer'), live=state.matches.find(x=>x.status==='live'), pend=state.matches.filter(x=>x.status==='pending'&&!started(x));
+  const done=state.matches.filter(x=>x.status==='completed').slice(-1)[0], nm=n=>esc(getTeam(n).name);
+  let h='';
+  if(live && isAdmin){
+    box.querySelectorAll('.mt-3.pt-3.border-t').forEach(e=>e.style.display='none');
+    h+=`<div class="grid grid-cols-2 gap-2.5">
+      <button onclick="opPoint('${live.id}',0)" class="op-btn py-6 text-3xl bg-[#d4a024] text-slate-900">+১<br><span class="text-xs font-semibold">${nm(live.team1Id)}</span></button>
+      <button onclick="opPoint('${live.id}',1)" class="op-btn py-6 text-3xl bg-[#157347] text-white">+১<br><span class="text-xs font-semibold">${nm(live.team2Id)}</span></button>
+      <button onclick="undoLast()" class="op-btn col-span-2 py-3 text-sm bg-white border-2 border-rose-300 text-rose-700">↩️ শেষ পয়েন্ট ভুল হলে ফেরান</button>
+      <button onclick="pauseLiveMatch('${live.id}')" class="op-btn py-2 text-xs bg-slate-200">⏸ পজ</button>
+      <button onclick="openWalkoverModal('${live.id}')" class="op-btn py-2 text-xs bg-slate-200">🏳️ ওয়াকওভার</button>
+      <button onclick="openEditMatchModal('${live.id}')" class="op-btn col-span-2 py-2 text-xs bg-slate-200">✏️ স্কোর কারেকশন</button></div>`;
+  }
+  if(!live && isAdmin && pend.length){
+    const n=pend[0];
+    h+=`<button onclick="startMatch('${n.id}')" class="op-btn w-full py-5 text-base bg-[#0b3b6e] text-white">▶ পরের ম্যাচ শুরু করুন<br><span class="text-xs font-semibold">${nm(n.team1Id)} বনাম ${nm(n.team2Id)}</span></button>`;
+  }
+  state.matches.filter(x=>x.status==='pending'&&started(x)).forEach(p=>{ const sc=[...p.sets,p.currentSet].filter(z=>z[0]+z[1]>0).map(z=>z[0]+'-'+z[1]).join(' | ');
+    h+=`<div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-3 text-xs flex items-center justify-between gap-2"><div><div class="font-bold text-sky-800">⏸ বিরতিতে (রেস্ট চলছে)</div><div>${nm(p.team1Id)} বনাম ${nm(p.team2Id)}</div><div class="font-bold">স্কোর: ${sc} • ⏱ খেলেছে ${fmtDur(durMs(p))}</div></div>${isAdmin?`<button onclick="startMatch('${p.id}')" class="op-btn px-3 py-2 bg-sky-600 text-white shrink-0">▶ আবার শুরু</button>`:''}</div>`; });
+  if(live && pend.length) h+=`<div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs font-semibold text-amber-900">⏭ এরপর: ${nm(pend[0].team1Id)} বনাম ${nm(pend[0].team2Id)}${pend[0].time?" • 🕒 "+pend[0].time:""}${pend[0].court?" • কোর্ট "+pend[0].court:""}</div>`;
+  if(done) h+=`<div class="bg-white rounded-2xl p-3 border shadow-sm text-xs flex items-center justify-between gap-2"><div><div class="font-bold text-[#157347]">✅ শেষ ফলাফল</div><div>${nm(done.team1Id)} বনাম ${nm(done.team2Id)} (${formatSets(done)})</div><div class="font-bold">🏆 ${nm(done.winnerId)}${durMs(done)>=60000&&!done.walkover?" • ⏱ "+fmtDur(durMs(done)):""}</div></div>${isAdmin?`<button onclick="shareResult('${done.id}')" class="op-btn px-3 py-2 text-xs bg-[#25D366] text-white shrink-0">📲 শেয়ার</button>`:''}</div>`;
+  if(isAdmin && !live && state.lastScored){ const lm=state.matches.find(x=>x.id===state.lastScored); if(lm&&lm.hist&&lm.hist.length) h+=`<button onclick="undoLast()" class="op-btn w-full py-3 text-sm bg-white border-2 border-rose-300 text-rose-700">↩️ শেষ স্কোর ফেরান</button>`; }
+  if(isAdmin && state.settings.pin==='1234') h+=`<button onclick="openSettingsModal()" class="w-full bg-rose-50 border border-rose-300 text-rose-700 text-xs font-bold rounded-xl py-2.5">⚠️ পিন এখনো ১২৩৪ আছে — এখনই বদলান</button>`;
+  if(isAdmin) h+=`<details class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-[#0b3b6e]"><summary class="font-bold cursor-pointer">🧭 অপারেটর গাইড (৪ ধাপ)</summary><ol class="list-decimal ml-5 mt-2 space-y-1"><li><b>দল ও ছবি</b> ট্যাবে দল যোগ করুন → <b>অটো লটারি</b></li><li><b>ম্যাচ</b> ট্যাবে <b>⚡ অটো ফিক্সচার</b> চাপুন</li><li>লাইভ ট্যাবে <b>▶ পরের ম্যাচ শুরু</b> চাপুন</li><li>পয়েন্ট পেলে বড় <b>+১</b> বাটন চাপুন। ভুল হলে <b>↩️ ফেরান</b>। সেট/ম্যাচ নিজেই শেষ হবে, ফল শেয়ার করুন</li></ol></details>`;
+  box.insertAdjacentHTML('beforeend','<div class="space-y-2.5 mt-3">'+h+'</div>');
+};
+
+// ================= v5 ফাইনাল: সময়সূচি, নোটিশ, এন্ট্রি ফি =================
+const _ps=publicState;
+publicState=function(){ const x=_ps(); x.teams=x.teams.map(({feePaid,txId,...r})=>r); return x; };
+
+// নোটিশ বোর্ড
+function setNotice(){ const v=prompt('নোটিশ লিখুন (খালি রাখলে মুছে যাবে):',state.settings.notice||''); if(v===null) return; state.settings.notice=v.trim(); saveState(); }
+const _rl2=renderLiveTab;
+renderLiveTab=function(){
+  _rl2();
+  const n=state.settings.notice; let h='';
+  if(n) h+=`<div class="bg-yellow-50 border-2 border-yellow-300 rounded-2xl p-3 text-sm mb-3 whitespace-pre-line">📢 ${esc(n)}</div>`;
+  if(isAdmin) h+=`<button onclick="setNotice()" class="w-full text-xs font-bold bg-yellow-100 border border-yellow-300 rounded-xl py-2 mb-3">📢 নোটিশ লিখুন / বদলান</button>`;
+  gId('liveMatchContainer').insertAdjacentHTML('afterbegin',h);
+};
+
+// সময়সূচি ও কোর্ট
+function setSched(id,k,v){ const m=state.matches.find(x=>x.id===id); if(m){ m[k]=v; saveState(); } }
+function autoSchedule(){
+  const st=prompt('প্রথম ম্যাচের সময় (যেমন 16:00):','16:00'); if(!st) return;
+  const iv=+prompt('প্রতি ম্যাচে কত মিনিট ধরবেন?',String(avgMin()||25)), cts=+prompt('কয়টি কোর্ট চলছে?','1');
+  if(!/^\d{1,2}:\d{2}$/.test(st)||!iv||!cts) return showToast('সঠিক তথ্য দিন');
+  const [h,mi]=st.split(':').map(Number), base=h*60+mi;
+  state.matches.filter(m=>m.status==='pending'&&!started(m)).forEach((m,i)=>{ const t=base+Math.floor(i/cts)*iv; m.time=String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0'); m.court=(i%cts)+1; });
+  saveState(); showToast('🕒 সময়সূচি তৈরি হয়েছে');
+}
+const _rm=renderMatchesTab;
+renderMatchesTab=function(){
+  _rm();
+  let c=gId('schedCard');
+  if(!c){ c=document.createElement('div'); c.id='schedCard'; c.className='bg-white rounded-2xl p-3 shadow-sm border border-slate-200'; const sec=gId('tab-matches'); sec.insertBefore(c,gId('pendingMatchesList').parentElement); }
+  const pend=state.matches.filter(m=>m.status==='pending');
+  c.innerHTML=`<div class="flex items-center justify-between mb-2"><h3 class="font-bold text-[#0b3b6e] text-sm">🗓 সময়সূচি ও কোর্ট</h3>${isAdmin?`<button onclick="autoSchedule()" class="op-btn text-xs bg-[#d4a024] text-slate-900 px-3 py-1.5">⏱ অটো সময়সূচি</button>`:''}</div>`+
+  (pend.length?pend.map(m=>`<div class="flex items-center justify-between gap-2 py-1.5 border-t text-xs"><div class="min-w-0 truncate"><b>${esc(getTeam(m.team1Id).name)}</b> বনাম <b>${esc(getTeam(m.team2Id).name)}</b></div>`+
+   (isAdmin?`<div class="flex gap-1 shrink-0"><input type="time" value="${m.time||''}" onchange="setSched('${m.id}','time',this.value)" class="border rounded-lg px-1 py-1 w-24"><input type="number" min="1" placeholder="কোর্ট" value="${m.court||''}" onchange="setSched('${m.id}','court',this.value)" class="border rounded-lg px-1 py-1 w-14"></div>`:`<div class="shrink-0 font-bold text-[#0b3b6e]">${m.time?'🕒 '+m.time:'—'}${m.court?' • কোর্ট '+m.court:''}</div>`)+`</div>`).join(''):'<p class="text-xs text-slate-400">কোনো পেন্ডিং ম্যাচ নেই</p>');
+};
+
+// এন্ট্রি ফি (হিসাবের সাথে অটো যুক্ত)
+function setFee(){ const v=prompt('প্রতি দলের এন্ট্রি ফি (৳):',state.settings.entryFee||''); if(v===null) return; state.settings.entryFee=Math.max(0,+v||0); saveState(); }
+function toggleFee(tid){
+  const t=state.teams.find(x=>x.id===tid), fee=+state.settings.entryFee||0; if(!t) return;
+  if(!t.feePaid){ if(!fee) return showToast('আগে ফি নির্ধারণ করুন'); const id=uid('tr'); state.transactions.push({id,type:'income',title:'এন্ট্রি ফি — '+t.name,amount:fee,date:new Date().toISOString().slice(0,10)}); t.feePaid=true; t.txId=id; }
+  else { state.transactions=state.transactions.filter(x=>x.id!==t.txId); t.feePaid=false; t.txId=null; }
+  saveState();
+}
+const _ra=renderAccountsTab;
+renderAccountsTab=function(){
+  _ra();
+  let c=gId('feeCard');
+  if(!c){ c=document.createElement('div'); c.id='feeCard'; c.className='bg-white rounded-2xl p-4 shadow-sm border border-slate-200'; const sec=gId('tab-accounts'); sec.insertBefore(c,sec.children[3]); }
+  const fee=+state.settings.entryFee||0, paid=state.teams.filter(t=>t.feePaid).length;
+  c.innerHTML=`<div class="flex items-center justify-between mb-2"><h3 class="font-bold text-[#0b3b6e] text-sm">💳 এন্ট্রি ফি: ৳${fee} <span class="text-xs text-slate-500">(জমা ${paid}/${state.teams.length} দল)</span></h3><button onclick="setFee()" class="op-btn text-xs bg-slate-200 px-3 py-1.5">ফি নির্ধারণ</button></div>`+
+  state.teams.map(t=>`<div class="flex items-center justify-between py-1.5 border-t text-xs"><span class="truncate">${esc(t.name)}</span><button onclick="toggleFee('${t.id}')" class="op-btn px-3 py-1.5 shrink-0 ${t.feePaid?'bg-emerald-100 text-emerald-800':'bg-rose-100 text-rose-700'}">${t.feePaid?'✅ জমা':'⏳ বাকি'}</button></div>`).join('');
+};
+
+// ================= v5: ম্যাচের খেলার সময় (শুধু লাইভ সময়, রেস্ট বাদে) =================
+function durMs(m){ return (m.playMs||0)+(m.liveSince?Date.now()-m.liveSince:0); }
+function fmtDur(ms){ const t=Math.floor(ms/1000), h=Math.floor(t/3600), mi=Math.floor(t%3600/60), se=t%60, p=n=>String(n).padStart(2,'0'); return (h?h+':':'')+p(mi)+':'+p(se); }
+function avgMin(){ const d=state.matches.filter(m=>m.status==='completed'&&!m.walkover&&durMs(m)>=60000); return d.length?Math.round(d.reduce((a,m)=>a+durMs(m),0)/d.length/60000):0; }
+function trackTime(){
+  const now=Date.now();
+  state.matches.forEach(m=>{
+    if(m.status==='live' && !m.liveSince) m.liveSince=now;
+    else if(m.status!=='live' && m.liveSince){ m.playMs=(m.playMs||0)+(now-m.liveSince); m.liveSince=null; }
+  });
+}
+const _ss=saveState;
+saveState=function(){ trackTime(); _ss(); };
+const _rl3=renderLiveTab;
+renderLiveTab=function(){
+  _rl3();
+  const live=state.matches.find(x=>x.status==='live'); if(!live) return;
+  const wb=gId('liveMatchContainer').querySelector('[class*="mt-4"][class*="bg-black/25"]');
+  if(wb) wb.insertAdjacentHTML('beforebegin',`<div class="mt-3 text-center bg-black/25 rounded-xl py-1.5 border border-white/10"><span class="text-[11px] text-amber-200">⏱ খেলার সময় (রেস্ট বাদে)</span> <b id="liveTimer" class="text-lg text-white" style="font-variant-numeric:tabular-nums">${fmtDur(durMs(live))}</b></div>`);
+};
+setInterval(()=>{ const e=gId('liveTimer'), m=state.matches.find(x=>x.status==='live'); if(e&&m) e.textContent=fmtDur(durMs(m)); },1000);
+const _rm2=renderMatchesTab;
+renderMatchesTab=function(){
+  _rm2();
+  let c=gId('durCard');
+  if(!c){ c=document.createElement('div'); c.id='durCard'; c.className='bg-white rounded-2xl p-3 shadow-sm border border-slate-200'; gId('tab-matches').insertBefore(c,gId('completedMatchesList').parentElement); }
+  const d=state.matches.filter(m=>m.status==='completed'&&!m.walkover&&durMs(m)>=60000);
+  if(!d.length){ c.style.display='none'; return; }
+  c.style.display='';
+  const ms=d.map(durMs), tot=ms.reduce((a,b)=>a+b,0), nm=id=>esc(getTeam(id).name);
+  c.innerHTML=`<h3 class="font-bold text-[#0b3b6e] text-sm mb-2">⏱ ম্যাচ কত সময় নিলো</h3>
+  <div class="grid grid-cols-4 gap-1.5 text-center text-xs mb-2"><div class="bg-blue-50 rounded-xl py-1.5"><div class="text-slate-500">গড়</div><b>${avgMin()} মি.</b></div><div class="bg-blue-50 rounded-xl py-1.5"><div class="text-slate-500">সবচেয়ে বড়</div><b>${Math.round(Math.max(...ms)/60000)} মি.</b></div><div class="bg-blue-50 rounded-xl py-1.5"><div class="text-slate-500">সবচেয়ে ছোট</div><b>${Math.round(Math.min(...ms)/60000)} মি.</b></div><div class="bg-blue-50 rounded-xl py-1.5"><div class="text-slate-500">মোট</div><b>${Math.round(tot/60000)} মি.</b></div></div>
+  <div class="max-h-44 overflow-y-auto text-xs">${d.slice().reverse().map(m=>`<div class="flex justify-between py-1 border-t"><span class="truncate">${nm(m.team1Id)} বনাম ${nm(m.team2Id)}</span><b class="shrink-0 ml-2">${fmtDur(durMs(m))}</b></div>`).join('')}</div>`;
+};
+
+initFirebaseLiveSync();
+renderAll();
+</script>
+</body>
+</html>
