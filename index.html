@@ -490,12 +490,12 @@ function renderMatchesTab() {
   gId('pendingCount').textContent = pending.length; gId('completedCount').textContent = completed.length;
 
   gId('pendingMatchesList').innerHTML = pending.length ? pending.map(m => {
-    const t1 = getTeam(m.team1Id), t2 = getTeam(m.team2Id), label = m.round==='group'?getGroupName(m.groupId):(m.round==='semi'?'সেমিফাইনাল':'🏆 ফাইনাল');
+    const t1 = getTeam(m.team1Id), t2 = getTeam(m.team2Id), label = m.round==='group'?getGroupName(m.groupId):(m.round==='semi'?'সেমিফাইনাল':m.round==='third'?'🥉 ৩য় স্থান':'🏆 ফাইনাল');
     return `<div class="bg-white rounded-2xl p-3 shadow-sm border flex items-center justify-between gap-2"><div class="flex-1 min-w-0"><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#0b3b6e]">${esc(label)}</span><div class="font-bold text-sm mt-1 truncate">${esc(t1.name)} <span class="text-slate-400 font-normal text-xs">vs</span> ${esc(t2.name)}</div></div><div class="flex items-center gap-1 shrink-0"><button onclick="openMessageCenter('match','${m.id}')" class="bg-[#25D366]/15 text-[#128C7E] text-xs font-bold px-2.5 py-2 rounded-xl">📢 ডাক</button>${isAdmin?`<button onclick="startMatch('${m.id}')" class="bg-[#157347] text-white text-xs font-bold px-2.5 py-2 rounded-xl">▶ শুরু</button><button onclick="deleteMatch('${m.id}')" class="p-1.5 text-rose-500 text-xs">🗑️</button>`:''}</div></div>`;
   }).join('') : `<div class="bg-white rounded-xl p-4 text-center text-xs text-slate-400">কোনো পেন্ডিং ম্যাচ নেই</div>`;
 
   gId('completedMatchesList').innerHTML = completed.length ? completed.map(m => {
-    const t1 = getTeam(m.team1Id), t2 = getTeam(m.team2Id), label = m.round==='group'?getGroupName(m.groupId):(m.round==='semi'?'সেমিফাইনাল':'🏆 ফাইনাল');
+    const t1 = getTeam(m.team1Id), t2 = getTeam(m.team2Id), label = m.round==='group'?getGroupName(m.groupId):(m.round==='semi'?'সেমিফাইনাল':m.round==='third'?'🥉 ৩য় স্থান':'🏆 ফাইনাল');
     return `<div class="bg-white rounded-2xl p-3 shadow-sm border flex items-center justify-between gap-2"><div class="flex-1 min-w-0"><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-[#157347]">${esc(label)}</span><div class="text-sm mt-1 truncate"><span class="${m.winnerId===t1.id?'font-bold text-[#157347]':'text-slate-600'}">${esc(t1.name)}</span> vs <span class="${m.winnerId===t2.id?'font-bold text-[#157347]':'text-slate-600'}">${esc(t2.name)}</span></div><div class="text-xs text-slate-500">স্কোর: <strong>${formatSets(m)}</strong> • জয়ী: <strong>${esc(getTeam(m.winnerId).name)}</strong></div></div>${isAdmin?`<button onclick="openEditMatchModal('${m.id}')" class="bg-slate-100 text-slate-700 text-xs font-bold px-2.5 py-1.5 rounded-xl shrink-0">✏️ এডিট</button>`:''}</div>`;
   }).join('') : `<div class="bg-white rounded-xl p-4 text-center text-xs text-slate-400">কোনো ম্যাচ শেষ হয়নি</div>`;
 }
@@ -562,7 +562,7 @@ function renderKnockoutProjection() {
   const ko=gId('knockoutContainer'), semis=state.matches.filter(m=>m.round==='semi'), finals=state.matches.filter(m=>m.round==='final'), p=getProjectedKnockouts();
   let html = (!semis.length&&!finals.length)
     ? `<div class="text-xs bg-amber-50 p-3 rounded-xl space-y-2"><p class="font-bold text-[#0b3b6e]">📊 সম্ভাব্য সেমিফাইনাল:</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="bg-white p-2 rounded-lg border"><span class="text-[10px] text-slate-400">সেমিফাইনাল ১</span><div class="font-bold">${p.sf1[0]?esc(p.sf1[0].name):'?'} vs ${p.sf1[1]?esc(p.sf1[1].name):'?'}</div></div><div class="bg-white p-2 rounded-lg border"><span class="text-[10px] text-slate-400">সেমিফাইনাল ২</span><div class="font-bold">${p.sf2[0]?esc(p.sf2[0].name):'?'} vs ${p.sf2[1]?esc(p.sf2[1].name):'?'}</div></div></div></div>`
-    : [...semis,...finals].map(m=>{ const t1=getTeam(m.team1Id),t2=getTeam(m.team2Id); return `<div class="bg-slate-50 border rounded-xl p-3 flex justify-between items-center"><div><span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">${m.round==='semi'?'সেমিফাইনাল':'🏆 ফাইনাল'}</span><div class="font-bold text-sm mt-1">${esc(t1.name)} vs ${esc(t2.name)}</div>${m.status==='completed'?`<div class="text-xs text-[#157347] font-bold">জয়ী: ${esc(getTeam(m.winnerId).name)} (${formatSets(m)})</div>`:''}</div>${isAdmin&&m.status==='pending'?`<button onclick="startMatch('${m.id}')" class="bg-[#157347] text-white text-xs font-bold px-3 py-1.5 rounded-xl">▶ শুরু</button>`:''}</div>`; }).join('');
+    : [...semis,...finals].map(m=>{ const t1=getTeam(m.team1Id),t2=getTeam(m.team2Id); return `<div class="bg-slate-50 border rounded-xl p-3 flex justify-between items-center"><div><span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">${m.round==='semi'?'সেমিফাইনাল':m.round==='third'?'🥉 ৩য় স্থান':'🏆 ফাইনাল'}</span><div class="font-bold text-sm mt-1">${esc(t1.name)} vs ${esc(t2.name)}</div>${m.status==='completed'?`<div class="text-xs text-[#157347] font-bold">জয়ী: ${esc(getTeam(m.winnerId).name)} (${formatSets(m)})</div>`:''}</div>${isAdmin&&m.status==='pending'?`<button onclick="startMatch('${m.id}')" class="bg-[#157347] text-white text-xs font-bold px-3 py-1.5 rounded-xl">▶ শুরু</button>`:''}</div>`; }).join('');
   const df = finals.find(f=>f.status==='completed');
   if(df){ const c=getTeam(df.winnerId); html+=`<div class="bg-gradient-to-r from-[#0b3b6e] to-[#157347] text-white border-2 border-[#d4a024] rounded-2xl p-4 text-center"><div class="text-3xl">🏆</div><div class="text-xs text-amber-300 font-bold">ব্রাদার্স সমবায় সমিতি চ্যাম্পিয়ন</div><div class="text-xl font-extrabold">${esc(c.name)}</div><div class="text-xs">${esc(c.p1Name)} ও ${esc(c.p2Name)}</div></div>`; }
   ko.innerHTML = html;
@@ -1060,7 +1060,7 @@ function paintProjector(){
   if(!m){ const n=state.matches.find(z=>z.status==='pending'&&!started(z)); o.innerHTML=x+`<div style="font-size:5vw;font-weight:800;color:#ffd15c">${esc(state.settings.title)}</div><div style="font-size:2.6vw;margin-top:3vw">${n?'⏭ এরপর: '+esc(getTeam(n.team1Id).name)+' বনাম '+esc(getTeam(n.team2Id).name)+(n.time?' • 🕒 '+n.time:''):'এখন কোনো ম্যাচ চলছে না'}</div>`; return; }
   const t1=getTeam(m.team1Id), t2=getTeam(m.team2Id), won=m.sets.map(z=>z[0]+'-'+z[1]).join(' | ');
   o.innerHTML=x+`<div style="font-size:2.2vw;color:#ffd15c;font-weight:700">${esc(state.settings.title)} • সেট ${m.sets.length+1}</div>
-  <div style="display:flex;align-items:center;justify-content:space-around;width:100%;margin-top:2vw"><div style="flex:1;font-size:3.6vw;font-weight:800">${esc(t1.name)}</div><div style="font-size:19vw;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;color:#ffd15c">${m.currentSet[0]}<span style="color:#fff6"> : </span>${m.currentSet[1]}</div><div style="flex:1;font-size:3.6vw;font-weight:800">${esc(t2.name)}</div></div>
+  <div style="display:flex;align-items:center;justify-content:space-around;width:100%;margin-top:2vw"><div style="flex:1;font-size:3.6vw;font-weight:800">${m.server===0?"🏸 ":""}${esc(t1.name)}</div><div style="font-size:19vw;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;color:#ffd15c">${m.currentSet[0]}<span style="color:#fff6"> : </span>${m.currentSet[1]}</div><div style="flex:1;font-size:3.6vw;font-weight:800">${m.server===1?"🏸 ":""}${esc(t2.name)}</div></div>
   <div style="font-size:2.4vw;margin-top:2vw;opacity:.85">${won?'আগের সেট: '+won+' &nbsp;•&nbsp; ':''}⏱ ${fmtDur(durMs(m))}</div>`;
 }
 setInterval(paintProjector,1000);
@@ -1095,6 +1095,68 @@ renderMatchesTab=function(){
   _rm3();
   if(!gId('mSearch')){ const sec=gId('tab-matches'); sec.insertAdjacentHTML('afterbegin','<input id="mSearch" oninput="setMQ(this.value)" placeholder="🔎 দলের নাম দিয়ে ম্যাচ খুঁজুন" class="w-full border-2 border-slate-200 rounded-xl px-3 py-2 text-sm bg-white">'); }
   applyMQ();
+};
+
+// ================= v5 দফা-২: টাই-ব্রেক, ৩য় স্থান, ব্র্যাকেট, পোস্টার, সার্ভিস =================
+const _cgs=calculateGroupStandings;
+calculateGroupStandings=function(gid){
+  const rows=_cgs(gid), done=state.matches.filter(m=>m.status==='completed'&&m.round==='group'&&m.winnerId), idx=new Map(rows.map((r,i)=>[r.team.id,i])), out=[];
+  let i=0;
+  while(i<rows.length){
+    let j=i; while(j<rows.length&&rows[j].pts===rows[i].pts) j++;
+    const g=rows.slice(i,j);
+    if(g.length>1){ const ids=g.map(r=>r.team.id), mini={}; ids.forEach(t=>mini[t]=0);
+      done.forEach(m=>{ if(ids.includes(m.team1Id)&&ids.includes(m.team2Id)&&m.winnerId in mini) mini[m.winnerId]+=2; });
+      g.sort((a,b)=>(mini[b.team.id]-mini[a.team.id])||(idx.get(a.team.id)-idx.get(b.team.id))); }
+    out.push(...g); i=j;
+  }
+  return out;
+};
+const _sk=syncKnockoutsFromStandings;
+syncKnockoutsFromStandings=function(){
+  _sk();
+  const semis=state.matches.filter(m=>m.round==='semi'), done=semis.filter(m=>m.status==='completed');
+  if(semis.length>=2&&done.length===2&&!state.matches.some(m=>m.round==='third')){
+    const L=m=>m.winnerId===m.team1Id?m.team2Id:m.team1Id;
+    state.matches.push({id:uid('m'),round:'third',groupId:null,team1Id:L(done[0]),team2Id:L(done[1]),status:'pending',sets:[],currentSet:[0,0],winnerId:null,walkover:false});
+    saveState(); showToast('🥉 ৩য় স্থানের ম্যাচ তৈরি হয়েছে');
+  }
+};
+function downloadPoster(){
+  const fin=state.matches.find(m=>m.round==='final'&&m.status==='completed'); if(!fin) return showToast('ফাইনাল শেষ হয়নি');
+  const c=getTeam(fin.winnerId), r=getTeam(fin.winnerId===fin.team1Id?fin.team2Id:fin.team1Id), th=state.matches.find(m=>m.round==='third'&&m.status==='completed');
+  const cv=document.createElement('canvas'); cv.width=1080; cv.height=1350; const x=cv.getContext('2d'), F="'Hind Siliguri','Noto Sans Bengali',sans-serif";
+  const g=x.createLinearGradient(0,0,0,1350); g.addColorStop(0,'#0b3b6e'); g.addColorStop(1,'#157347'); x.fillStyle=g; x.fillRect(0,0,1080,1350);
+  x.strokeStyle='#d4a024'; x.lineWidth=10; x.strokeRect(30,30,1020,1290); x.textAlign='center';
+  const T=(t,y,sz,col,w)=>{ x.fillStyle=col; x.font=(w||'bold')+' '+sz+'px '+F; x.fillText(t,540,y); };
+  T('ব্রাদার্স সমবায় সমিতি',140,52,'#ffd15c'); T(state.settings.title,215,64,'#fff'); T('🏆',470,230,'#fff'); T('চ্যাম্পিয়ন',590,70,'#ffd15c');
+  T(c.name,700,96,'#fff'); T(c.p1Name+' ও '+c.p2Name,775,48,'#fff','normal');
+  T('🥈 রানার্স-আপ: '+r.name,920,52,'#fff'); if(th) T('🥉 ৩য়: '+getTeam(th.winnerId).name,1000,48,'#fff','normal');
+  T(state.settings.venue||'',1250,34,'#ffd15c','normal');
+  cv.toBlob(b=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='champion-poster.png'; a.click(); });
+}
+const _rkp=renderKnockoutProjection;
+renderKnockoutProjection=function(){
+  _rkp();
+  const semis=state.matches.filter(m=>m.round==='semi'); if(!semis.length) return;
+  const fin=state.matches.find(m=>m.round==='final'), th=state.matches.find(m=>m.round==='third');
+  const bx=(m,t)=>{ if(!m) return `<div class="border rounded-xl p-2 text-[11px] text-slate-400 text-center">${t}<br>অপেক্ষায়</div>`;
+    const w=m.winnerId, row=(id)=>`<div class="truncate ${w===id?'font-extrabold text-[#157347]':''}">${w===id?'✔ ':''}${esc(getTeam(id).name)}</div>`;
+    return `<div class="border rounded-xl p-2 text-[11px] bg-white"><div class="text-[10px] text-slate-400">${t}</div>${row(m.team1Id)}${row(m.team2Id)}${m.status==='completed'?'<div class="text-[10px] text-slate-500">'+formatSets(m)+'</div>':''}</div>`; };
+  gId('knockoutContainer').insertAdjacentHTML('beforeend',`<div class="mt-3"><div class="text-xs font-bold text-[#0b3b6e] mb-1">🧩 নকআউট ব্র্যাকেট</div><div class="grid grid-cols-3 gap-2 items-center"><div class="space-y-2">${bx(semis[0],'সেমি ১')}${bx(semis[1],'সেমি ২')}</div><div>${bx(fin,'🏆 ফাইনাল')}</div><div>${bx(th,'🥉 ৩য় স্থান')}</div></div></div>`+
+    (fin&&fin.status==='completed'?`<button onclick="downloadPoster()" class="op-btn w-full mt-3 py-2.5 text-xs bg-[#d4a024] text-slate-900">🖼 চ্যাম্পিয়ন পোস্টার ডাউনলোড</button>`:''));
+};
+const _us2=updateScore;
+updateScore=function(id,i,d){ const m=state.matches.find(x=>x.id===id); if(m&&m.status==='live'&&d>0) m.server=i; _us2(id,i,d); };
+function setServer(id,i){ const m=state.matches.find(x=>x.id===id); if(m){ m.server=i; saveState(); } }
+const _rl5=renderLiveTab;
+renderLiveTab=function(){
+  _rl5();
+  const m=state.matches.find(x=>x.status==='live'); if(!m) return;
+  const t=[getTeam(m.team1Id).name,getTeam(m.team2Id).name];
+  let h=m.server===0||m.server===1?`<div class="mt-3 text-center text-sm font-bold text-[#0b3b6e]">🏸 সার্ভিস: ${esc(t[m.server])}</div>`:'';
+  if(isAdmin) h+=`<div class="grid grid-cols-2 gap-2 mt-2"><button onclick="setServer('${m.id}',0)" class="op-btn py-1.5 text-[11px] bg-slate-100">🏸 ${esc(t[0])} সার্ভ</button><button onclick="setServer('${m.id}',1)" class="op-btn py-1.5 text-[11px] bg-slate-100">🏸 ${esc(t[1])} সার্ভ</button></div>`;
+  gId('liveMatchContainer').insertAdjacentHTML('beforeend',h);
 };
 
 initFirebaseLiveSync();
